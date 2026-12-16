@@ -1,0 +1,185 @@
+/* ============================================================
+   Ferð – neobrutal lager (design/neobrutal, dec 2026)
+   Ligger ovanpå grundstilen i index.html och skriver bara över.
+   Principer: kantigt · 3 px svart ram · skugga = klickbar ·
+   resan är hjälten (färgen kommer från resmålet, UI:t är tyst).
+   ============================================================ */
+
+:root{
+  /* Ferð-variabler (samma som i Figma: color/accent, color/ink) */
+  --ferd-accent:#CBF743;
+  --ferd-ink:#141414;
+  --ferd-paper:#F3EFE4;
+  --ferd-surface:#FFFDF6;
+  --ferd-note:#FFF4B8;
+  --ferd-shadow:6px 6px 0 var(--ferd-ink);
+  --ferd-shadow-sm:3px 3px 0 var(--ferd-ink);
+  --ferd-shadow-pressed:2px 2px 0 var(--ferd-ink);
+  --ferd-ease:cubic-bezier(.2,.8,.2,1);
+  --font-display:'Inter',system-ui,sans-serif;
+  --font-ui:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --font-note:'Jura','Space Grotesk',sans-serif;
+
+  /* Grundstilens variabler, omtolkade till ljust tema */
+  --bg:var(--ferd-paper);--bg2:var(--ferd-surface);--bg3:#E8E2D3;
+  --ink:var(--ferd-ink);--ink2:#3F3B35;--ink3:#5E5850;
+  --acid:var(--ferd-accent);--orange:#F2994A;--purple:#5B3FD6;
+  --border:var(--ferd-ink);--border2:var(--ferd-ink);
+  --r:0;--r2:0;
+}
+html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);color:var(--ferd-ink)}
+
+/* ---------- Tryck: skugga betyder klickbar ---------- */
+.btn,.trip-row,.bn-item,.ptab,.dtab,.opt-pill,.star{transition:transform 90ms ease-out,box-shadow 90ms ease-out,background .2s}
+.btn:active,.trip-row:active{transform:translate(4px,4px);box-shadow:var(--ferd-shadow-pressed)!important}
+
+/* ---------- Toppfält ---------- */
+.topbar{background:var(--ferd-paper);border-bottom:3px solid var(--ferd-ink);padding:12px 20px}
+.topbar-wordmark{background:var(--ferd-ink);color:var(--ferd-accent);font-family:var(--font-ui);font-weight:700;font-size:16px;letter-spacing:.05em;padding:5px 11px}
+
+/* ---------- Knappar ---------- */
+.btn{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;box-shadow:var(--ferd-shadow-sm)}
+.btn:hover{background:#F6F1E2}
+.btn-acid{background:var(--ferd-accent);border-color:var(--ferd-ink);color:var(--ferd-ink);box-shadow:var(--ferd-shadow)}
+.btn-acid:hover{background:#D6FA62}
+.btn-sm{padding:6px 11px;font-size:12.5px}
+.btn-sm.btn-acid{box-shadow:var(--ferd-shadow-sm)}
+.btn i{font-size:16px}
+
+/* ---------- Sidhuvud ---------- */
+.page-hero{padding:22px 20px 0}
+.hero-eyebrow{display:inline-block;border:2px solid var(--ferd-ink);padding:3px 10px;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12px;letter-spacing:.02em;margin-bottom:8px}
+.hero-title{font-family:var(--font-display);font-weight:900;font-size:64px;letter-spacing:-.02em;line-height:.92;color:var(--ferd-ink)!important;margin-bottom:6px}
+.hero-count{font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--ferd-ink);display:inline-block;background:var(--ferd-ink);color:var(--ferd-paper);padding:3px 9px;margin-bottom:22px}
+
+/* ---------- Fasflikar (filter) ---------- */
+.phase-tabs{gap:8px}
+.ptab{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;padding:6px 12px}
+.ptab.active{background:var(--ferd-ink);color:var(--ferd-paper);border-color:var(--ferd-ink)}
+
+/* ---------- Reselista: kort med skugga (klickbara) ---------- */
+.trip-list{gap:16px}
+.trip-row,.trip-row:first-child{border:3px solid var(--ferd-ink);background:var(--ferd-surface);box-shadow:var(--ferd-shadow);padding:14px 14px}
+.trip-row:hover .trip-name{color:var(--ferd-ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:var(--ferd-accent)}
+.trip-name{font-family:var(--font-ui);font-weight:700;font-size:24px;letter-spacing:-.02em}
+.trip-meta{font-family:var(--font-mono);font-weight:500;font-size:11.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:0 6px}
+.prog-bar{height:10px;border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.prog-fill{border-radius:0;border-right:2px solid var(--ferd-ink)}
+.prog-pct{font-family:var(--font-mono);color:var(--ferd-ink)}
+/* Etiketter är platta: ram, ingen skugga */
+.phase-badge{border:2px solid var(--ferd-ink);border-radius:0;font-family:var(--font-mono);letter-spacing:.02em;color:var(--ferd-ink)!important}
+.pb-dream{background:var(--ferd-note)}
+.pb-plan{background:var(--ferd-accent)}
+.pb-now{background:var(--ferd-ink);color:var(--ferd-paper)!important}
+.pb-past{background:var(--bg3)}
+.av{border:2px solid var(--ferd-ink);border-radius:0;color:var(--ferd-ink)!important}
+.av1,.av2{color:#fff!important}
+
+/* ---------- Detaljvy ---------- */
+.back-btn{font-family:var(--font-mono);font-weight:700;color:var(--ferd-ink);border:2px solid var(--ferd-ink);padding:5px 10px;background:var(--ferd-surface);box-shadow:var(--ferd-shadow-sm)}
+.back-btn:active{transform:translate(2px,2px);box-shadow:none}
+.detail-eyebrow{display:inline-block;border:2px solid var(--ferd-ink);padding:3px 10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.02em;color:var(--ferd-ink)!important;margin-bottom:8px}
+.detail-bigname{font-family:var(--font-display);font-weight:900;font-size:58px;letter-spacing:-.02em;line-height:.92;color:var(--ferd-ink)!important}
+.detail-submeta{font-family:var(--font-mono);font-size:12px;color:var(--ink2)}
+.dtabs{border-bottom:3px solid var(--ferd-ink);gap:0;padding:0 20px}
+.dtab{font-family:var(--font-ui);font-weight:700;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-3px}
+.dtab.active{color:var(--ferd-ink);border-bottom-color:var(--ferd-ink);background:var(--ferd-accent)}
+
+/* ---------- Tidslinje ---------- */
+.day-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
+.day-label::after{height:2px;background:var(--ferd-ink)}
+.ev-time{font-family:var(--font-mono);color:var(--ferd-ink)}
+.ev-dot{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.ev-dot.f{background:var(--ferd-ink)}.ev-dot.next{background:var(--ferd-accent);border-color:var(--ferd-ink)}
+.ev-connector{width:2px;background:var(--ferd-ink)}
+.ev-card{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.ev-card.is-next{border-width:3px;border-color:var(--ferd-ink);background:var(--ferd-accent)}
+.ev-card.is-active{border-width:3px;border-color:var(--ferd-ink);background:var(--ferd-accent)}
+.ev-name{font-family:var(--font-ui);font-size:14px}
+.ev-note{color:var(--ink2)}
+.ev-tbadge{border:2px solid var(--ferd-ink);border-radius:0;font-family:var(--font-mono);color:var(--ferd-ink)!important;letter-spacing:.02em}
+.t-train{background:#D9D2F7}.t-hotel{background:#CDEBD3}.t-activity{background:#FAD4B8}
+.t-food{background:var(--ferd-note)}.t-flight{background:#CFE3F5}.t-vibes{background:#E9D6F5}.t-shopping{background:#F7D0E2}
+.link-btn{color:var(--ferd-ink);text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:3px}
+.sec-label,.cl-title,.timeline-label,.form-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
+
+/* ---------- Checklista ---------- */
+.cl-item{border:2px solid var(--ferd-ink);background:var(--ferd-surface);margin-bottom:-2px;border-radius:0}
+.cl-item:hover{background:#F6F1E2}
+.cl-item input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:2px solid var(--ferd-ink);background:var(--ferd-surface);display:grid;place-content:center;margin:0}
+.cl-item input[type=checkbox]:checked{background:var(--ferd-accent)}
+.cl-item input[type=checkbox]:checked::after{content:'✓';font-weight:900;font-size:13px;line-height:1}
+.cl-item.done label{color:var(--ink2)}
+.add-input,.form-input,.reflect-textarea{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink)}
+.add-input:focus,.form-input:focus,.reflect-textarea:focus{border-color:var(--ferd-ink);outline:3px solid var(--ferd-accent);outline-offset:0}
+
+/* ---------- Just nu ---------- */
+.live-pulse{font-family:var(--font-mono);color:var(--ferd-ink)}
+.pulse-dot{border-radius:0;background:var(--ferd-ink)}
+.live-where{font-family:var(--font-display);font-weight:900;letter-spacing:-.02em}
+.next-up-card{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.next-up-card::before{height:8px;background:var(--ferd-accent);border-bottom:3px solid var(--ferd-ink)}
+.next-up-eyebrow{font-family:var(--font-mono);color:var(--ferd-ink);margin-top:6px}
+.next-up-name{font-family:var(--font-ui);font-size:22px}
+.next-up-time{font-family:var(--font-mono);font-weight:700;color:var(--ferd-ink)}
+.weather-strip{border:2px solid var(--ferd-ink);border-radius:0;background:var(--bg3)}
+.weather-city{font-family:var(--font-ui)}
+.weather-temp{font-family:var(--font-display);font-weight:900;color:var(--ferd-ink)}
+
+/* ---------- Reflektera & minnen ---------- */
+.reflect-card,.memory-item,.locked-box{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.reflect-dest,.memory-date,.reflect-dates{font-family:var(--font-mono);color:var(--ferd-ink)}
+.memory-dest{font-family:var(--font-ui);font-size:22px}
+.star.lit,.memory-stars{color:var(--ferd-ink)}
+.star.lit{text-shadow:0 0 0 var(--ferd-ink)}
+.memory-text{color:var(--ink2)}
+
+/* ---------- Önskelista ---------- */
+.wish-item{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);padding-left:24px}
+.wish-accent{width:10px;border-right:3px solid var(--ferd-ink)}
+.wish-place{font-family:var(--font-ui);font-size:20px}
+.wish-tag{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-mono)}
+
+/* ---------- Bottenmeny: en klickbar list med skugga ---------- */
+.bottom-nav{background:var(--ferd-paper);border-top:0;padding:0 16px max(14px,env(safe-area-inset-bottom))}
+.bottom-nav-inner{border:3px solid var(--ferd-ink);background:var(--ferd-surface);box-shadow:var(--ferd-shadow);justify-content:stretch}
+.bn-item{flex:1;padding:8px 4px;color:var(--ferd-ink);border-right:3px solid var(--ferd-ink)}
+.bn-item:last-child{border-right:0}
+.bn-item.active{background:var(--ferd-accent);color:var(--ferd-ink)}
+.bn-item i{font-size:20px}
+.bn-label{font-family:var(--font-ui);font-weight:700;font-size:11.5px}
+.bn-badge{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-ink);color:var(--ferd-accent);top:2px;right:6px}
+
+/* ---------- Tomt läge ---------- */
+.empty{border:2px dashed var(--ferd-ink);color:var(--ink2)}
+.empty i{color:var(--ferd-ink)}
+.empty h3{font-family:var(--font-ui)}
+
+/* ---------- Modaler som ark nerifrån (mobil) ---------- */
+.modal-overlay{background:rgba(20,20,20,.45);backdrop-filter:none}
+.modal-box{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-paper);box-shadow:var(--ferd-shadow)}
+.modal-title{font-family:var(--font-ui);font-size:22px}
+.modal-footer{border-top:3px solid var(--ferd-ink)}
+.opt-pill{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700}
+.opt-pill.sel{background:var(--ferd-accent);color:var(--ferd-ink);border-color:var(--ferd-ink)}
+@media (max-width:600px){
+  .modal-overlay{align-items:flex-end}
+  .modal-box{width:100%;max-width:none;border-left:0;border-right:0;border-bottom:0;box-shadow:none;max-height:88vh}
+  .modal-overlay.open .modal-box{animation:ferdSheet 280ms var(--ferd-ease) both}
+}
+
+/* ---------- Lappar (Ferðs röst i hörnen) ---------- */
+.ferd-note{display:inline-block;background:var(--ferd-note);border:2px solid var(--ferd-ink);padding:4px 10px;transform:rotate(-4deg);box-shadow:var(--ferd-shadow-sm);font-family:var(--font-note);font-weight:300;font-size:15px;color:var(--ferd-ink)}
+
+/* ---------- Rörelse ---------- */
+@keyframes ferdInR{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ferdInL{from{transform:translateX(-32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ferdSheet{from{transform:translateY(100%)}to{transform:none}}
+.ferd-enter-r{animation:ferdInR 260ms var(--ferd-ease) both}
+.ferd-enter-l{animation:ferdInL 260ms var(--ferd-ease) both}
+.ferd-enter-push{animation:ferdInR 360ms var(--ferd-ease) both}
+@media (prefers-reduced-motion:reduce){
+  .ferd-enter-r,.ferd-enter-l,.ferd-enter-push,.modal-overlay.open .modal-box{animation:none}
+  .btn:active,.trip-row:active{transform:none}
+}

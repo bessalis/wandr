@@ -1,7 +1,8 @@
-const CACHE = 'wandr-v3';
+const CACHE = 'ferd-v4';
 const ASSETS = [
   '/wandr/',
   '/wandr/index.html',
+  '/wandr/ferd.css',
   '/wandr/manifest.json',
   '/wandr/icons/icon-192.png',
   '/wandr/icons/icon-512.png',

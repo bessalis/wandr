@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wandr</title>
+<title>Ferð</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0E0E0E">
+<meta name="theme-color" content="#F3EFE4">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Wandr">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ferð">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
 <style>
@@ -215,13 +215,17 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 
 .hidden{display:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
+<link rel="stylesheet" href="ferd.css">
 </head>
 <body>
 <div class="app">
 
   <!-- Top bar -->
   <div class="topbar">
-    <div class="topbar-wordmark">WANDR</div>
+    <div class="topbar-wordmark">FERÐ</div>
     <div class="topbar-actions">
       <button class="btn btn-sm" onclick="openModal('data')" aria-label="Din data" title="Din data"><i class="ti ti-database"></i></button>
       <button class="btn btn-acid btn-sm" id="topbar-add-btn" onclick="openModal('trip')"><i class="ti ti-plus"></i> Ny resa</button>
@@ -234,7 +238,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <!-- TRIPS -->
     <div id="view-trips">
       <div class="page-hero">
-        <div class="hero-eyebrow">Wandr – dina resor</div>
+        <div class="hero-eyebrow">01 / RESOR</div>
         <div class="hero-title">VÄR<br>LDEN</div>
         <div class="hero-count" id="hero-count"></div>
       </div>
@@ -253,7 +257,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <!-- WISHLIST -->
     <div id="view-wishlist" class="hidden">
       <div class="page-hero">
-        <div class="hero-eyebrow">Wandr – önskelista</div>
+        <div class="hero-eyebrow">02 / ÖNSKELISTA</div>
         <div class="hero-title" style="color:var(--purple)">DRÖ<br>MMAR</div>
         <div class="hero-count" id="wish-hero-count"></div>
       </div>
@@ -268,7 +272,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <!-- MEMORIES -->
     <div id="view-memories" class="hidden">
       <div class="page-hero">
-        <div class="hero-eyebrow">Wandr – minnen</div>
+        <div class="hero-eyebrow">03 / MINNEN</div>
         <div class="hero-title" style="color:var(--ink3)">MIN<br>NEN</div>
         <div class="hero-count" id="mem-count"></div>
       </div>
@@ -509,7 +513,19 @@ function getSimNow(trip){
   return {date:`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`, time:`${pad(now.getHours())}:${pad(now.getMinutes())}`};
 }
 
+// Ferð: vyn glider in från det håll man går (detalj = djupare)
+const FERD_VIEW_ORDER=['trips','wishlist','memories'];let ferdCurrentView='trips';
+function ferdAnimateView(v){
+  const el=document.getElementById('view-'+v);if(!el||v===ferdCurrentView)return;
+  let cls='ferd-enter-r';
+  if(v==='detail')cls='ferd-enter-push';
+  else if(ferdCurrentView==='detail')cls='ferd-enter-l';
+  else if(FERD_VIEW_ORDER.indexOf(v)<FERD_VIEW_ORDER.indexOf(ferdCurrentView))cls='ferd-enter-l';
+  el.classList.remove('ferd-enter-r','ferd-enter-l','ferd-enter-push');void el.offsetWidth;el.classList.add(cls);
+  ferdCurrentView=v;document.getElementById('main')?.scrollTo(0,0);
+}
 function showView(v){
+  ferdAnimateView(v);
   ['trips','wishlist','memories','detail'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));
   ['trips','wishlist','memories'].forEach(x=>{
     document.getElementById('nav-'+x)?.classList.toggle('active',x===v);
