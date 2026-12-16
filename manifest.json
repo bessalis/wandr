@@ -1,6 +1,6 @@
 {
-  "name": "Wandr – din resekompass",
-  "short_name": "Wandr",
+  "name": "Ferð – din resekompass",
+  "short_name": "Ferð",
   "description": "Håll koll på drömresor, planering och upplevelser",
   "start_url": "/wandr/",
   "scope": "/wandr/",
