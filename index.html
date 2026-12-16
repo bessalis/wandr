@@ -21,7 +21,7 @@
   --r:8px;--r2:12px;
 }
 html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
-.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 
 /* Top bar */
 .topbar{background:#000;border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
@@ -38,7 +38,6 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 .bn-item.active{color:var(--acid)}
 .bn-item i{font-size:22px}
 .bn-label{font-size:10px;font-weight:600;letter-spacing:0.2px}
-.bn-badge{position:absolute;top:3px;right:10px;background:var(--acid);color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:20px}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg2);color:var(--ink);font-size:13px;cursor:pointer;transition:all 0.14s;font-family:inherit;font-weight:500}
@@ -52,36 +51,10 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 .page-hero{padding:20px 20px 0}
 .hero-eyebrow{font-size:11px;font-weight:700;color:var(--acid);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
 .hero-title{font-size:40px;font-weight:800;letter-spacing:-2px;line-height:0.92;margin-bottom:4px}
-.hero-count{font-size:12px;color:var(--ink3);margin-bottom:20px}
 
 /* Phase tabs */
-.phase-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
-.ptab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--ink3);transition:all 0.14s;font-family:inherit}
-.ptab.active{background:var(--ink);color:#000;border-color:var(--ink)}
 
 /* Trip list */
-.trip-list{display:flex;flex-direction:column}
-.trip-row{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all 0.14s}
-.trip-row:first-child{border-top:1px solid var(--border)}
-.trip-row:hover .trip-name{color:var(--acid)}
-.trip-emoji{font-size:26px;width:36px;flex-shrink:0;text-align:center}
-.trip-body{flex:1;min-width:0}
-.trip-name{font-size:22px;font-weight:800;letter-spacing:-0.8px;line-height:1;margin-bottom:3px;transition:color 0.14s}
-.trip-meta{font-size:12px;color:var(--ink3)}
-.trip-prog{margin-top:8px;display:flex;align-items:center;gap:8px}
-.prog-bar{height:2px;background:var(--bg3);border-radius:2px;flex:1;overflow:hidden}
-.prog-fill{height:100%;border-radius:2px}
-.prog-pct{font-size:10px;font-weight:700;color:var(--ink3);min-width:28px}
-.trip-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
-.phase-badge{font-size:10px;font-weight:700;padding:4px 9px;border-radius:4px;letter-spacing:0.5px;text-transform:uppercase}
-.pb-dream{background:var(--orange);color:#fff}
-.pb-plan{background:var(--acid);color:#000}
-.pb-now{background:var(--purple);color:#fff}
-.pb-past{background:var(--bg3);color:var(--ink3)}
-.trip-avatars{display:flex}
-.av{width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #000;margin-left:-5px}
-.av:first-child{margin-left:0}
-.av0{background:var(--acid);color:#000}.av1{background:var(--orange);color:#fff}.av2{background:var(--purple);color:#fff}.av3{background:var(--bg3);color:var(--ink2)}
 
 /* Empty */
 .empty{text-align:center;padding:60px 20px;color:var(--ink2)}
@@ -140,25 +113,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 .add-input::placeholder{color:var(--ink3)}
 
 /* Live */
-.live-header{margin-bottom:18px}
-.live-pulse{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--acid);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px}
-.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--acid);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
-.live-where{font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:2px}
-.live-subtext{font-size:13px;color:var(--ink2)}
-.next-up-card{background:var(--bg2);border:1px solid var(--purple);border-radius:var(--r2);padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
-.next-up-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)}
-.next-up-eyebrow{font-size:10px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px}
-.next-up-name{font-size:17px;font-weight:800;letter-spacing:-0.5px;margin-bottom:2px}
-.next-up-meta{font-size:12px;color:var(--ink2)}
-.next-up-time{font-size:30px;font-weight:300;color:var(--purple);margin-top:6px;letter-spacing:-1px}
-.weather-strip{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
-.weather-emoji{font-size:30px}
-.weather-info{flex:1}
-.weather-city{font-size:14px;font-weight:700;margin-bottom:1px}
-.weather-desc{font-size:12px;color:var(--ink3)}
-.weather-temp{font-size:30px;font-weight:300;color:var(--acid);letter-spacing:-1px}
-.timeline-label{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;margin-top:18px}
 
 /* Reflect */
 .reflect-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
@@ -175,23 +130,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 .locked-box p{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-bottom:16px;max-width:240px;margin-left:auto;margin-right:auto}
 
 /* Wishlist */
-.wish-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;position:relative;overflow:hidden}
-.wish-accent{position:absolute;left:0;top:0;bottom:0;width:3px}
-.wish-emoji{font-size:26px;flex-shrink:0;margin-top:2px}
-.wish-body{flex:1;min-width:0}
-.wish-place{font-size:17px;font-weight:800;letter-spacing:-0.5px;margin-bottom:2px}
-.wish-why{font-size:13px;color:var(--ink2);margin-bottom:7px;line-height:1.5}
-.wish-tags{display:flex;gap:5px;flex-wrap:wrap}
-.wish-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg3);color:var(--ink3);text-transform:uppercase}
-.wish-cta{flex-shrink:0}
 
 /* Memories */
-.memory-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:10px}
-.memory-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
-.memory-dest{font-size:17px;font-weight:800;letter-spacing:-0.5px}
-.memory-date{font-size:12px;color:var(--ink3)}
-.memory-stars{font-size:15px;letter-spacing:2px;margin-bottom:8px;color:var(--acid)}
-.memory-text{font-size:13.5px;color:var(--ink2);line-height:1.65}
 
 /* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
@@ -218,79 +158,39 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css">
+<link rel="stylesheet" href="ferd.css?v=5">
 </head>
 <body>
 <div class="app">
 
   <!-- Top bar -->
   <div class="topbar">
-    <div class="topbar-wordmark">FERÐ</div>
-    <div class="topbar-actions">
-      <button class="btn btn-sm" onclick="openModal('data')" aria-label="Din data" title="Din data"><i class="ti ti-database"></i></button>
-      <button class="btn btn-acid btn-sm" id="topbar-add-btn" onclick="openModal('trip')"><i class="ti ti-plus"></i> Ny resa</button>
-    </div>
+    <button class="topbar-wordmark" onclick="showView('home')" aria-label="Ferð, till Hem">FERÐ</button>
+    <button class="topbar-link" id="home-link" onclick="showView('home')">MINA RESOR</button>
   </div>
 
-  <!-- Main scroll area -->
+  <!-- Main scroll area: en vy per fas -->
   <div class="main" id="main">
-
-    <!-- TRIPS -->
-    <div id="view-trips">
-      <div class="page-hero">
-        <div class="hero-eyebrow">01 / RESOR</div>
-        <div class="hero-title">VÄR<br>LDEN</div>
-        <div class="hero-count" id="hero-count"></div>
-      </div>
-      <div class="content">
-        <div class="phase-tabs">
-          <button class="ptab active" onclick="filterTrips('all',this)">Alla</button>
-          <button class="ptab" onclick="filterTrips('dream',this)">Dröm</button>
-          <button class="ptab" onclick="filterTrips('plan',this)">Planerar</button>
-          <button class="ptab" onclick="filterTrips('now',this)">Pågår</button>
-          <button class="ptab" onclick="filterTrips('past',this)">Avklarade</button>
-        </div>
-        <div class="trip-list" id="trips-list"></div>
-      </div>
-    </div>
-
-    <!-- WISHLIST -->
-    <div id="view-wishlist" class="hidden">
-      <div class="page-hero">
-        <div class="hero-eyebrow">02 / ÖNSKELISTA</div>
-        <div class="hero-title" style="color:var(--purple)">DRÖ<br>MMAR</div>
-        <div class="hero-count" id="wish-hero-count"></div>
-      </div>
-      <div class="content">
-        <div id="wish-list"></div>
-        <div style="margin-top:16px">
-          <button class="btn btn-acid" onclick="openModal('wish')"><i class="ti ti-plus"></i> Lägg till drömplats</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MEMORIES -->
-    <div id="view-memories" class="hidden">
-      <div class="page-hero">
-        <div class="hero-eyebrow">03 / MINNEN</div>
-        <div class="hero-title" style="color:var(--ink3)">MIN<br>NEN</div>
-        <div class="hero-count" id="mem-count"></div>
-      </div>
-      <div class="content"><div id="memories-list"></div></div>
-    </div>
+    <div id="view-home" class="phase-view"></div>
+    <div id="view-dream" class="phase-view hidden"></div>
+    <div id="view-plan" class="phase-view hidden"></div>
+    <div id="view-now" class="phase-view hidden"></div>
+    <div id="view-past" class="phase-view hidden"></div>
 
     <!-- DETAIL -->
     <div id="view-detail" class="hidden">
       <div class="detail-hero">
-        <button class="back-btn" onclick="showView('trips')"><i class="ti ti-arrow-left"></i> Tillbaka</button>
+        <button class="back-btn" onclick="showView(S.back||'home')"><i class="ti ti-arrow-left"></i> Tillbaka</button>
         <div class="detail-eyebrow" id="d-eyebrow"></div>
         <div class="detail-bigname" id="d-bigname"></div>
         <div class="detail-submeta" id="d-submeta"></div>
+        <p class="detail-why" id="d-why"></p>
+        <div class="phase-move" role="group" aria-label="Fas" id="d-phase"></div>
       </div>
       <div class="dtabs">
         <button class="dtab active" onclick="showDTab('itinerary',this)">Tidslinje</button>
         <button class="dtab" onclick="showDTab('checklist',this)">Checklista</button>
-        <button class="dtab" onclick="showDTab('live',this)">Just nu</button>
+        <button class="dtab" onclick="showDTab('pins',this)">Fäst</button>
         <button class="dtab" onclick="showDTab('reflect',this)">Reflektera</button>
       </div>
       <div class="dbody">
@@ -319,52 +219,49 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
             </div>
           </div>
         </div>
-        <div id="tab-live" class="hidden"><div id="live-content"></div></div>
+        <div id="tab-pins" class="hidden"></div>
         <div id="tab-reflect" class="hidden"><div id="reflect-area"></div></div>
       </div>
     </div>
 
   </div>
 
-  <!-- Bottom nav -->
-  <div class="bottom-nav">
+  <!-- Bottom nav: hem + faserna -->
+  <nav class="bottom-nav" aria-label="Huvudmeny">
     <div class="bottom-nav-inner">
-      <button class="bn-item active" onclick="showView('trips')" id="bnav-trips">
-        <i class="ti ti-map-2"></i><span class="bn-label">Resor</span>
-      </button>
-      <button class="bn-item" onclick="showView('wishlist')" id="bnav-wishlist">
-        <i class="ti ti-heart"></i><span class="bn-label">Önskelista</span>
-        <span class="bn-badge" id="wish-badge">3</span>
-      </button>
-      <button class="bn-item" onclick="showView('memories')" id="bnav-memories">
-        <i class="ti ti-notebook"></i><span class="bn-label">Minnen</span>
-      </button>
+      <button class="bn-item active" onclick="showView('home')" id="bnav-home"><i class="ti ti-home"></i><span class="bn-label">Hem</span></button>
+      <button class="bn-item" onclick="showView('dream')" id="bnav-dream"><i class="ti ti-star"></i><span class="bn-label">Dröm</span></button>
+      <button class="bn-item" onclick="showView('plan')" id="bnav-plan"><i class="ti ti-calendar"></i><span class="bn-label">Plan</span></button>
+      <button class="bn-item" onclick="showView('now')" id="bnav-now"><i class="ti ti-map-pin"></i><span class="bn-label">Nu</span></button>
+      <button class="bn-item" onclick="showView('past')" id="bnav-past"><i class="ti ti-camera"></i><span class="bn-label">Minnen</span></button>
     </div>
-  </div>
+  </nav>
 
 </div>
 
 <!-- MODAL: Trip -->
 <div class="modal-overlay" id="modal-trip" onclick="overlayClose(event,'trip')">
   <div class="modal-box">
-    <div class="modal-title">Ny resa</div>
-    <div class="form-group"><label class="form-label">Destination</label><input class="form-input" id="f-dest" placeholder="T.ex. Belfast, Irland"></div>
-    <div class="form-row">
-      <div class="form-group"><label class="form-label">Från</label><input class="form-input" id="f-from" type="date"></div>
-      <div class="form-group"><label class="form-label">Till</label><input class="form-input" id="f-to" type="date"></div>
+    <div class="modal-title" id="trip-title">Spara en drömresa</div>
+    <div class="form-group"><label class="form-label" for="f-dest">Vart?</label><input class="form-input" id="f-dest" placeholder="T.ex. Lofoten, Norge"></div>
+    <div class="only-dream">
+      <div class="form-group"><label class="form-label" for="f-why">Varför vill du dit?</label><input class="form-input" id="f-why" placeholder="T.ex. rorbuer, fjäll som stupar i havet"></div>
+      <div class="form-group"><label class="form-label" for="f-note">Lapp på kortet</label><input class="form-input" id="f-note" maxlength="28" placeholder="T.ex. midnattssol i juni?"></div>
     </div>
-    <div class="form-group"><label class="form-label">Resesällskap</label><input class="form-input" id="f-people" placeholder="T.ex. Sara, Jonas"></div>
-    <div class="form-group">
-      <label class="form-label">Fas</label>
-      <div class="opt-pills">
-        <button class="opt-pill sel" onclick="setPill(this,'trip-phase','dream')">✨ Dröm</button>
-        <button class="opt-pill" onclick="setPill(this,'trip-phase','plan')">📋 Planerar</button>
-        <button class="opt-pill" onclick="setPill(this,'trip-phase','now')">✈️ Pågår</button>
+    <div class="only-plan">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" for="f-from">Från</label><input class="form-input" id="f-from" type="date"></div>
+        <div class="form-group"><label class="form-label" for="f-to">Till</label><input class="form-input" id="f-to" type="date"></div>
       </div>
+      <div class="form-group"><label class="form-label" for="f-people">Resesällskap</label><input class="form-input" id="f-people" placeholder="T.ex. Sara, Jonas"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Stämning</label>
+      <div class="opt-pills" id="f-mood"></div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('trip')">Avbryt</button>
-      <button class="btn btn-acid" onclick="saveTrip()">Skapa resa</button>
+      <button class="btn btn-acid" onclick="saveTrip()">Spara</button>
     </div>
   </div>
 </div>
@@ -398,11 +295,17 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
   </div>
 </div>
 
-<!-- MODAL: Wish -->
+<!-- MODAL: Fäst -->
+<input type="file" id="pin-file" accept="image/*" hidden onchange="pinFile(this)">
+<div class="modal-overlay" id="modal-pin" onclick="overlayClose(event,'pin')">
+  <div class="modal-box" id="pin-body"></div>
+</div>
+
+<!-- MODAL: Din data -->
 <div class="modal-overlay" id="modal-data" onclick="overlayClose(event,'data')">
   <div class="modal-box">
     <div class="modal-title">Din data</div>
-    <p class="data-text">Allt sparas bara på den här enheten. Exportera en backup då och då, och när du vill flytta till en annan enhet.</p>
+    <p class="data-text">Resor, bilder och ljud sparas bara på den här enheten. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den.</p>
     <div class="data-status" id="data-status"></div>
     <div class="data-actions">
       <button class="btn btn-acid" onclick="exportData()"><i class="ti ti-download"></i> Exportera backup</button>
@@ -412,29 +315,15 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-wish" onclick="overlayClose(event,'wish')">
-  <div class="modal-box">
-    <div class="modal-title">Lägg till drömplats</div>
-    <div class="form-group"><label class="form-label">Plats</label><input class="form-input" id="w-place" placeholder="T.ex. Tbilisi, Georgien"></div>
-    <div class="form-group"><label class="form-label">Varför vill du dit?</label><input class="form-input" id="w-why" placeholder="T.ex. mat, arkitektur..."></div>
-    <div class="form-group"><label class="form-label">Taggar (kommaseparerat)</label><input class="form-input" id="w-tags" placeholder="T.ex. kultur, mat, natur"></div>
-    <div class="modal-footer">
-      <button class="btn" onclick="closeModal('wish')">Avbryt</button>
-      <button class="btn btn-acid" onclick="saveWish()">Spara</button>
-    </div>
-  </div>
-</div>
 
 
 <script>
 const MONTHS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const TYPE_LABEL={train:'Tåg',hotel:'Boende',activity:'Aktivitet',food:'Mat',flight:'Flyg',shopping:'Shopping',vibes:'Vibes'};
 const TYPE_EMOJI={train:'🚂',hotel:'🏨',activity:'🎭',food:'🍽️',flight:'✈️',shopping:'🛍️',vibes:'✌️'};
-const WISH_EMOJIS=['🌍','🏔️','🌊','🏙️','🌺','🗺️','⛵','🌄','🏜️','🗼','🌋','🦁'];
-const ACCENT_COLORS=['#C8F135','#FF5C00','#7B5CF5','#555'];
 
 let S={
-  filter:'all', tripPhase:'dream', evType:'train', currentTrip:null,
+  tripPhase:'dream', tripMood:'', evType:'train', currentTrip:null,
   trips:[
     // Umeå – pågår
     {id:10, dest:'Umeå, Sverige', from:'2026-06-12', to:'2026-06-14',
@@ -458,13 +347,13 @@ let S={
      packDone:[], todoDone:[], reflection:''},
 
     // Belfast
-    {id:1, dest:'Belfast, Irland', from:'2026-08-12', to:'2026-08-18',
+    {id:1, dest:'Belfast, Irland', from:'2027-08-12', to:'2027-08-18',
      people:['Sara','Jonas'], phase:'plan', progress:60, rating:0,
      events:[
-       {id:10, type:'flight', name:'Arlanda → Belfast', date:'2026-08-12', time:'06:45', note:'Ryanair FR 4421'},
-       {id:11, type:'hotel', name:'Grand Central Hotel', date:'2026-08-12', time:'15:00', note:'Bekräftelse: GCH-9921'},
-       {id:12, type:'activity', name:'Titanic Museum', date:'2026-08-13', time:'10:00', note:'Boka biljetter online'},
-       {id:13, type:'food', name:'Mourne Seafood Bar', date:'2026-08-13', time:'19:00', note:''},
+       {id:10, type:'flight', name:'Arlanda → Belfast', date:'2027-08-12', time:'06:45', note:'Ryanair FR 4421'},
+       {id:11, type:'hotel', name:'Grand Central Hotel', date:'2027-08-12', time:'15:00', note:'Bekräftelse: GCH-9921'},
+       {id:12, type:'activity', name:'Titanic Museum', date:'2027-08-13', time:'10:00', note:'Boka biljetter online'},
+       {id:13, type:'food', name:'Mourne Seafood Bar', date:'2027-08-13', time:'19:00', note:''},
      ],
      checklist:{pack:['Pass','Laddare','Regnkläder'],todo:['Boka hunddagis','Meddela arbetet']},
      packDone:['Pass'], todoDone:[], reflection:''},
@@ -505,100 +394,386 @@ function fmtRange(a,b,f){if(!a&&!b)return'Inga datum än';return`${f(a)} – ${f
 function fmt(d){if(!d)return'–';const[,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]}`}
 function fmtFull(d){if(!d)return'–';const[y,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]} ${y}`}
 
-// Get "current" simulated datetime — we simulate being on 2026-06-13 at 09:30 when trip is active
-function getSimNow(trip){
-  if(trip && trip.id===10) return {date:'2026-06-13', time:'09:30'};
-  const now=new Date();
-  const pad=n=>String(n).padStart(2,'0');
+// Enhetens klocka, som följer med till resmålets tidszon
+function getLocalNow(){
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
   return {date:`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`, time:`${pad(now.getHours())}:${pad(now.getMinutes())}`};
+}
+const isOver=t=>!!t.to&&t.to<getLocalNow().date;
+// En planerad resa flyttar sig själv till Nu när den börjar (en gång, sen bestämmer man själv)
+function startTrips(){
+  const d=getLocalNow().date,l=S.trips.filter(t=>t.phase==='plan'&&!t.started&&t.from&&t.from<=d&&(t.to||t.from)>=d);
+  l.forEach(t=>{t.phase='now';t.started=true;});if(l.length)save();
 }
 
 // Ferð: vyn glider in från det håll man går (detalj = djupare)
-const FERD_VIEW_ORDER=['trips','wishlist','memories'];let ferdCurrentView='trips';
+const PHASES=['dream','plan','now','past'];
+const PHASE_LABEL={dream:'Dröm',plan:'Plan',now:'Nu',past:'Minnen'};
+let ferdCurrentView='home';
 function ferdAnimateView(v){
   const el=document.getElementById('view-'+v);if(!el||v===ferdCurrentView)return;
   let cls='ferd-enter-r';
   if(v==='detail')cls='ferd-enter-push';
   else if(ferdCurrentView==='detail')cls='ferd-enter-l';
-  else if(FERD_VIEW_ORDER.indexOf(v)<FERD_VIEW_ORDER.indexOf(ferdCurrentView))cls='ferd-enter-l';
+  else if(['home',...PHASES].indexOf(v)<['home',...PHASES].indexOf(ferdCurrentView))cls='ferd-enter-l';
   el.classList.remove('ferd-enter-r','ferd-enter-l','ferd-enter-push');void el.offsetWidth;el.classList.add(cls);
   ferdCurrentView=v;document.getElementById('main')?.scrollTo(0,0);
 }
 function showView(v){
+  document.querySelectorAll('audio').forEach(a=>a.pause());
+  if(v!=='detail')S.back=v;
   ferdAnimateView(v);
-  ['trips','wishlist','memories','detail'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));
-  ['trips','wishlist','memories'].forEach(x=>{
-    document.getElementById('nav-'+x)?.classList.toggle('active',x===v);
-    document.getElementById('bnav-'+x)?.classList.toggle('active',x===v && v!=='detail');
+  ['home',...PHASES,'detail'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));
+  const phase=v==='detail'?S.currentTrip.phase:v;
+  ['home',...PHASES].forEach(x=>{
+    const b=document.getElementById('bnav-'+x);
+    b.classList.toggle('active',x===phase);
+    if(x===phase)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
-  if(v==='trips')renderTrips();
-  if(v==='wishlist')renderWishlist();
-  if(v==='memories')renderMemories();
+  document.getElementById('home-link').classList.toggle('on',v==='home');
+  ({home:renderHome,dream:renderDream,plan:renderPlan,now:renderNow,past:renderPast})[v]?.();
 }
 
-function filterTrips(phase,btn){
-  S.filter=phase;
-  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderTrips();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byPhase=p=>S.trips.filter(t=>t.phase===p);
+const place=t=>t.dest.split(',')[0].trim();
+const country=t=>t.dest.split(',').slice(1).join(',').trim();
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+
+// ── Stämningar: resmålet ger färgen, resten av appen är tyst ─────────
+const MOODS={
+  fjall:{label:'Fjäll & hav',bg:'#9CC5EF',match:/norge|lofoten|färö|farö|island|skottland|alp|schweiz|nepal|patagon/i,
+    art:`<circle cx="265" cy="46" r="30" fill="#E8692E"/><path d="M-4 156 73 66l46 46 70-78 72 94 90-58v110H-4Z" fill="#2F6C9A"/><path d="m189 34-30 34 22-4 10 13 10-14 14 5Z" fill="#F4F0E6"/><path d="M-4 168q60-12 124 0 60 10 120 0 50-10 108-2v14H-4Z" fill="#1D3F66"/><path d="M161 168v-12l7-6 7 6v12Z" fill="#E8692E"/>`,
+    thumb:`<path d="M4 28 14 10l6 9 4-6 8 15Z" fill="#2F6C9A"/>`},
+  skargard:{label:'Skärgård',bg:'#9CC5EF',match:/åland|skärgård|gotland|öland|grekland|kroatien|cornwall|bretagne/i,
+    art:`<circle cx="70" cy="44" r="24" fill="#FFF4B8"/><path d="M-4 120h352v54H-4Z" fill="#2F6C9A"/><path d="M180 132q40-30 90-20 40 6 78 22v40H170Z" fill="#8A8F86"/><path d="m236 114 6-74h18l6 74Z" fill="#FFFDF6"/><path d="M239 80h24l2 16h-28Z" fill="#E8692E"/><path d="m236 40 15-18 15 18Z" fill="#E8692E"/><path d="M40 138h60l-10 12H50Z" fill="#E8692E"/><path d="M70 136V92l26 40Z" fill="#FFFDF6"/>`,
+    thumb:`<path d="M13 30 15 11h6l2 19Z" fill="#FFFDF6"/><path d="m12 11 6-7 6 7Z" fill="#E8692E"/>`},
+  skog:{label:'Skog & älv',bg:'#B9CFAE',match:/sverige|umeå|finland|kusten|småland|dalarna|kanada|estland|lettland/i,
+    art:`<circle cx="262" cy="46" r="26" fill="#FFF4B8"/><path d="M-4 118q90-36 180-8t172-10v74H-4Z" fill="#7FA278"/><path d="m50 40 26 44H64l24 40H12l24-40H24Z" fill="#2F5A45"/><path d="m118 60 20 34h-9l19 32H88l19-32h-9Z" fill="#3F7358"/><path d="m306 56 22 38h-10l20 32h-64l20-32h-10Z" fill="#2F5A45"/><path d="M-4 150q100-26 190-6t162-8v38H-4Z" fill="#2F6C9A"/>`,
+    thumb:`<path d="m18 4 9 14h-5l7 12H7l7-12H9Z" fill="#2F5A45"/>`},
+  kust:{label:'Gröna kuster',bg:'#CFE3F5',match:/irland|belfast|wales|azorerna|nya zeeland/i,
+    art:`<circle cx="276" cy="44" r="24" fill="#F2994A"/><path d="M-4 130h352v44H-4Z" fill="#2F6C9A"/><path d="M-4 70q70-26 130 4l22 70H-4Z" fill="#6FA35A"/><path d="m126 74 22 70h-40l-8-54Z" fill="#D8D2C6"/><path d="M348 92q-60-14-100 14l-14 38h114Z" fill="#8DBB6C"/><path d="M30 66V46h22v18M30 46l11-10 11 10" fill="#FFFDF6"/>`,
+    thumb:`<path d="M4 28V16q10-8 18 0l5 12Z" fill="#6FA35A"/>`},
+  varme:{label:'Värme',bg:'#FF9A47',match:/italien|trieste|portugal|lissabon|spanien|mexiko|georgien|marocko|thailand|grekland|turkiet|sicilien/i,
+    art:`<circle cx="262" cy="56" r="36" fill="#F2DEC0"/><path d="M-4 134h352v40H-4Z" fill="#3F8C9A"/><path d="M-4 174V86h44V64h40v34h36V78h42v96Z" fill="#FFFDF6"/><path d="m36 64 24-18 24 18ZM112 78l25-16 25 16Z" fill="#C8502E"/><path d="M12 106h12v18H12ZM54 84h12v18H54ZM92 118h12v18H92ZM131 98h12v18h-12Z" fill="#2F6C9A"/>`,
+    thumb:`<circle cx="18" cy="17" r="9" fill="#F2DEC0"/>`},
+  stad:{label:'Stad',bg:'#F6C9D8',match:/london|storbritannien|england|tokyo|japan|paris|frankrike|berlin|tyskland|york|usa|köpenhamn|stockholm/i,
+    art:`<circle cx="276" cy="46" r="26" fill="#E8692E"/><path d="M-4 174V92h46V58h44v50h34V36l18-22 18 22v60h36V74h50v42h40V94h66v80Z" fill="#5B5FA8"/><circle cx="138" cy="50" r="10" fill="#FFFDF6"/><path d="M138 44v6h5" fill="none"/><path d="M54 72h10v12H54ZM54 96h10v12H54ZM206 88h10v12h-10ZM224 88h10v12h-10ZM300 108h10v12h-10ZM14 106h10v12H14Z" fill="#FFF4B8"/><path d="M-4 152h352v22H-4Z" fill="#2A2A3C"/>`,
+    thumb:`<path d="M5 30V16h8V7h9v13h9v10Z" fill="#5B5FA8"/>`},
+  natt:{label:'Natt',bg:'#2A2530',match:/natt|norrsken/i,
+    art:`<circle cx="266" cy="50" r="28" fill="#CBF743"/><circle cx="278" cy="43" r="23" fill="#2A2530" stroke="none"/><path d="M60-4h14v180H60ZM96-4h9v180h-9ZM186-4h13v180h-13ZM316-4h13v180h-13Z" fill="#D8D2C6"/><path d="M-4 146q94-14 184 2t168-4v30H-4Z" fill="#4A4350"/>`,
+    thumb:`<circle cx="18" cy="17" r="9" fill="#CBF743"/><circle cx="22" cy="14" r="7" fill="#2A2530" stroke="none"/>`}
+};
+function moodKey(t){
+  if(MOODS[t.mood])return t.mood;
+  return Object.keys(MOODS).find(k=>MOODS[k].match.test(t.dest))||((t.tags||[]).some(x=>/natur|vandring/i.test(x))?'skog':'stad');
+}
+const scene=t=>{const m=MOODS[moodKey(t)];return`<svg class="scene" aria-hidden="true" viewBox="0 0 344 170" preserveAspectRatio="xMidYMax slice" style="background:${m.bg}"><g stroke="#141414" stroke-width="2" stroke-linejoin="round">${m.art}</g></svg>`;};
+const thumb=t=>{const m=MOODS[moodKey(t)];return`<span class="f-thumb" style="background:${m.bg}"><svg aria-hidden="true" width="36" height="34" viewBox="0 0 36 34" stroke="#141414" stroke-width="1.8" stroke-linejoin="round">${m.thumb}</svg></span>`;};
+const ARROW='<span class="f-arrow" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>';
+
+const head=(eyebrow,title,lead)=>`<div class="hero-eyebrow">${eyebrow}</div><h1 class="hero-title">${title}</h1><p class="hero-lead">${lead}</p>`;
+const cta=(label,phase)=>`<button class="f-cta btn btn-acid" onclick="openTripForm('${phase}')"><span>${label}</span><i class="ti ti-plus"></i></button>`;
+const secHead=(title,count)=>`<div class="f-sec"><h2>${title}</h2>${count?`<span class="f-count">${count}</span>`:''}</div>`;
+const tripLine=t=>t.why||(t.events.length?`${t.events.length} ${t.events.length===1?'sak sparad':'saker sparade'}`:t.from||t.to?fmtRange(t.from,t.to,fmt):'Bara en dröm än så länge');
+
+function card(t,{tag,sub,corner='',photo}){
+  return`<article class="f-cardwrap">
+    <button class="f-card" onclick="openTrip(${t.id})">
+      <span class="f-pic">${photo?`<img class="scene" data-media="${photo}" alt="">`:scene(t)}<span class="f-tag">${esc(tag)}</span>${t.note?`<span class="f-note">${esc(t.note)}</span>`:''}</span>
+      <span class="f-foot"><span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-sub">${esc(sub)}</span></span>${ARROW}</span>
+    </button>${corner}
+  </article>`;
+}
+const row=(t,sub)=>`<button class="f-row" onclick="openTrip(${t.id})">${thumb(t)}<span class="f-txt"><span class="f-name">${esc(place(t))}</span><span class="f-mono">${esc(sub)}</span></span>${ARROW}</button>`;
+const emptyBox=(title,text,btn='')=>`<div class="empty"><h3>${title}</h3><p>${text}</p>${btn}</div>`;
+
+// ── Hem: det som är närmast, sedan alla resor per fas ────────────────
+function renderHome(){
+  const today=getLocalNow().date,now=byPhase('now').find(t=>!isOver(t)&&!(t.from>today));
+  const next=byPhase('plan').filter(t=>t.from&&t.from>=today).sort((a,b)=>a.from.localeCompare(b.from))[0];
+  const hero=now||next||byPhase('plan')[0]||byPhase('dream')[0];
+  const d=next?dayDiff(today,next.from):0;
+  const lead=now?`Du är i ${esc(place(now))} just nu.`:next?`${esc(place(next))} ${d===0?'i dag':d===1?'i morgon':`om ${d} dagar`}.`:'Vart vill du härnäst?';
+  const line=t=>t.from||t.to?fmtRange(t.from,t.to,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
+  document.getElementById('view-home').innerHTML=head('MINA RESOR','Hem',lead)
+    +(hero?card(hero,{tag:hero===now?'Pågår nu':hero===next?(d?`Om ${d} ${d===1?'dag':'dagar'}`:'I dag'):PHASE_LABEL[hero.phase],sub:line(hero)})+weatherBox(hero):cta('Spara en drömresa','dream'))
+    +['now','plan','dream','past'].map(p=>{
+      const all=byPhase(p),l=all.filter(t=>t!==hero);if(!l.length)return'';
+      return`<div class="f-sec"><h2>${PHASE_LABEL[p]}</h2><button class="f-more" onclick="showView('${p}')">${all.length>1?`Visa alla ${all.length}`:'Öppna'}</button></div>`+l.slice(0,2).map(t=>row(t,p==='now'&&isOver(t)?'Slut · flytta till Minnen':line(t))).join('');
+    }).join('')
+    +`<button class="btn f-data" onclick="openModal('data')"><i class="ti ti-database"></i> Din data och backup</button>`;
 }
 
-function renderTrips(){
-  let trips=S.trips;
-  if(S.filter!=='all')trips=trips.filter(t=>t.phase===S.filter);
-  document.getElementById('hero-count').textContent=`${S.trips.length} resa${S.trips.length!==1?'r':''}`;
-  const list=document.getElementById('trips-list');
-  if(!trips.length){list.innerHTML=`<div class="empty"><i class="ti ti-map-off"></i><h3>Inga resor här</h3><p>Tryck på "Ny resa" för att lägga till.</p></div>`;return;}
-  const pLabel={dream:'Dröm',plan:'Planerar',now:'Pågår',past:'Avslutad'};
-  const pClass={dream:'pb-dream',plan:'pb-plan',now:'pb-now',past:'pb-past'};
-  const pColor={dream:ACCENT_COLORS[1],plan:ACCENT_COLORS[0],now:'#7B5CF5',past:ACCENT_COLORS[3]};
-  list.innerHTML=trips.map(t=>{
-    const avs=t.people.slice(0,4).map((p,i)=>`<div class="av av${i}">${p[0]}</div>`).join('');
-    const prog=(t.phase==='plan'||t.phase==='now')?`<div class="trip-prog"><div class="prog-bar"><div class="prog-fill" style="width:${t.progress}%;background:${pColor[t.phase]}"></div></div><span class="prog-pct">${t.progress}%</span></div>`:'';
-    const dest0=t.dest.split(',')[0];
-    return`<div class="trip-row" onclick="openTrip(${t.id})">
-      <div class="trip-emoji">${getTripEmoji(t.dest)}</div>
-      <div class="trip-body">
-        <div class="trip-name">${dest0.toUpperCase()}</div>
-        <div class="trip-meta"><span>${t.dest}</span><span>·</span><span>${fmtRange(t.from,t.to,fmt)}</span></div>
-        ${prog}
-      </div>
-      <div class="trip-right">
-        <div class="phase-badge ${pClass[t.phase]}">${pLabel[t.phase]}</div>
-        <div class="trip-avatars">${avs}</div>
-      </div>
-    </div>`;
-  }).join('');
+// ── 01 Dröm ──────────────────────────────────────────────────────────
+function renderDream(){
+  const list=byPhase('dream'),[first,...rest]=list;
+  const tag=t=>[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
+  document.getElementById('view-dream').innerHTML=head('01 / ÖNSKELISTAN','Dröm','Alla platser du vill resa till, en dag.')
+    +cta('Spara en drömresa','dream')+secHead('På önskelistan',`${list.length} ${list.length===1?'sparad':'sparade'}`)
+    +(first?card(first,{tag:tag(first),sub:tripLine(first),
+        corner:`<button class="f-save" onclick="removeDream(${first.id})" aria-label="Ta bort ${esc(place(first))} från önskelistan"><i class="ti ti-bookmark-filled"></i></button>`})
+      +rest.map(t=>row(t,tag(t))).join('')
+    :emptyBox('Inget sparat än','Spara den första platsen du längtar till.'));
+}
+function removeDream(id){
+  const t=S.trips.find(x=>x.id===id),n=t.events.length;
+  if(!confirm(`Ta bort ${place(t)} från önskelistan?${n?` ${n} sparade saker försvinner också.`:''}`))return;
+  S.trips=S.trips.filter(x=>x.id!==id);save();gcMedia();renderDream();
 }
 
-function getTripEmoji(dest){
-  const map={'Japan':'🗼','Irland':'🍀','Portugal':'🐟','Mexiko':'🌮','Georgien':'🍷','Faröarna':'🏔️','Sverige':'🫎','Umeå':'🫎','Thailand':'🛕','Spanien':'💃','Frankrike':'🗼','USA':'🗽','Marocko':'🕌','Island':'🌋','Storbritannien':'🍺','England':'🍺'};
-  for(const[k,v]of Object.entries(map)){if(dest.includes(k))return v;}
-  return'🌍';
+// ── 02 Plan ──────────────────────────────────────────────────────────
+function renderPlan(){
+  const list=byPhase('plan').sort((a,b)=>(a.from||'9').localeCompare(b.from||'9')),[t,...rest]=list;
+  let body=emptyBox('Inget planeras just nu','Öppna en drömresa och flytta den till Plan, eller börja på en ny.');
+  if(t){
+    const days=t.from&&t.to?dayDiff(t.from,t.to)+1:0;
+    body=card(t,{tag:days?`${days} dagar · ${MOODS[moodKey(t)].label}`:MOODS[moodKey(t)].label,sub:`${fmtRange(t.from,t.to,fmt)} · ${t.people.join(', ')}`})+dayList(t)+todoBox(t)
+      +(rest.length?secHead('Fler planer')+rest.map(x=>row(x,fmtRange(x.from,x.to,fmt))).join(''):'');
+  }
+  document.getElementById('view-plan').innerHTML=head('02 / PLANEN','Plan','Resorna som håller på att bli av.')+cta('Planera en resa','plan')+secHead('Näst på tur',list.length?`${list.length} ${list.length===1?'resa':'resor'}`:'')+body;
+}
+function dayList(t){
+  const g={};[...t.events].sort((a,b)=>(a.time||'').localeCompare(b.time||'')).forEach(e=>(g[e.date||'']??=[]).push(e));
+  const keys=Object.keys(g).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
+  if(!keys.length)return'';
+  return`<ol class="f-days">${keys.map(k=>`<li><span class="f-day">${k?(t.from?'D'+(dayDiff(t.from,k)+1):fmt(k)):'?'}</span><span><b>${esc(g[k][0].name)}</b>${g[k].length>1?`<small>${esc(g[k].slice(1).map(e=>e.name).join(', '))}</small>`:''}</span></li>`).join('')}</ol>`;
+}
+function todoBox(t){
+  const items=t.checklist.todo;if(!items.length)return'';
+  return`<section class="f-box"><h3>Att göra innan</h3>${items.map((x,i)=>`<label class="f-todo"><input type="checkbox" ${(t.todoDone||[]).includes(x)?'checked':''} onchange="togglePlanTodo(${t.id},${i})"><span>${esc(x)}</span></label>`).join('')}</section>`;
+}
+function togglePlanTodo(id,i){
+  const t=S.trips.find(x=>x.id===id),x=t.checklist.todo[i],d=t.todoDone||[];
+  t.todoDone=d.includes(x)?d.filter(y=>y!==x):[...d,x];save();
+}
+
+// ── 03 Nu ────────────────────────────────────────────────────────────
+function renderNow(){
+  const el=document.getElementById('view-now'),list=byPhase('now').sort((a,b)=>isOver(a)-isOver(b)),[t,...rest]=list;
+  if(!t){el.innerHTML=head('03 / PÅ RESANDE FOT','Nu','Här bor resan medan den pågår.')+emptyBox('Du är hemma','En planerad resa flyttar hit av sig själv när den börjar.',`<button class="btn" onclick="showView('plan')">Till Plan</button>`)+weatherBox(null);return;}
+  const now=getLocalNow(),over=isOver(t),at=e=>e.date+'T'+(e.time||'23:59');
+  const [next,later]=t.events.filter(e=>e.date&&!e.done&&at(e)>=now.date+'T'+now.time).sort((a,b)=>at(a).localeCompare(at(b)));
+  const total=t.from&&t.to?dayDiff(t.from,t.to)+1:0,day=t.from?dayDiff(t.from,now.date)+1:0;
+  const tag=over?'Resan är slut':!total?'Pågår':day<1?`Om ${1-day} ${day===0?'dag':'dagar'}`:`Dag ${day} av ${total}`;
+  const when=e=>e.date===now.date?e.time||'I dag':`${fmt(e.date)} ${e.time}`;
+  const today=pins(t).filter(p=>p.date===now.date);
+  el.innerHTML=head('03 / PÅ RESANDE FOT','Nu',over?`Hemma från ${esc(place(t))}.`:`${esc(place(t))} med ${esc(t.people.join(' och '))}.`)
+    +card(t,{tag,sub:fmtRange(t.from,t.to,fmt)})
+    +(over?`<section class="f-box f-next"><h2>Välkommen hem</h2><p>Flytta resan till Minnen och skriv ner hur det var.</p><div class="f-actions"><button class="btn btn-acid" onclick="finishTrip(${t.id})">Flytta till Minnen</button></div></section>`
+      :next?`<section class="f-box f-next"><div class="f-nexttop"><h3>Härnäst</h3><span class="f-time">${when(next)}</span></div>
+      <h2>${esc(next.name)}</h2>${next.note?`<p>${esc(next.note)}</p>`:''}
+      <div class="f-actions"><a class="btn f-dark" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(next.name+', '+place(t))}">Visa vägen</a><button class="btn" onclick="eventDone(${t.id},${next.id})">Klar</button></div></section>`
+      :`<section class="f-box f-next"><h2>Inget mer inplanerat</h2><p>Lägg till något, eller låt dagen vara öppen.</p><div class="f-actions"><button class="btn" onclick="openTrip(${t.id})">Öppna resan</button></div></section>`)
+    +(later&&!over?`<div class="f-tile"><h3>Sen · ${when(later)}</h3><strong>${esc(later.name)}</strong></div>`:'')
+    +weatherBox(over?null:t)
+    +secHead(over?'Fäst något från resan':'Fäst något från i dag')+pinButtons(t)+pinGrid(t,over?pins(t):today)
+    +(rest.length?secHead('Fler resor')+rest.map(x=>row(x,fmtRange(x.from,x.to,fmt))).join(''):'');
+  hydrate(el);
+}
+function eventDone(tid,eid){S.trips.find(t=>t.id===tid).events.find(e=>e.id===eid).done=true;save();renderNow();}
+function finishTrip(id){openTrip(id);markPast();}
+
+// ── 04 Minnen ────────────────────────────────────────────────────────
+function renderPast(){
+  const list=byPhase('past').sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+  document.getElementById('view-past').innerHTML=head('04 / HEMKOMMEN','Minnen','Det som blev kvar när väskan var uppackad.')
+    +secHead('Resor du gjort',`${list.length} ${list.length===1?'resa':'resor'}`)
+    +(list.length?list.map((t,i)=>card(t,{tag:`Resa nº ${String(list.length-i).padStart(2,'0')}${t.rating?' · '+'★'.repeat(t.rating)+'☆'.repeat(5-t.rating):''}`,sub:fmtRange(t.from,t.to,fmtFull)+(pins(t).length?` · ${pins(t).length} fästa`:''),photo:pins(t).find(p=>p.kind==='photo')?.id})
+      +(t.reflection?`<blockquote class="f-quote">${esc(t.reflection)}</blockquote>`:'')).join('')
+    :emptyBox('Inga minnen än','När en resa är klar hamnar den här.'));
+  hydrate(document.getElementById('view-past'));
+}
+
+// ── Tid, plats och väder ─────────────────────────────────────────────
+// Platsen används först när man själv tryckt på knappen, avrundas till cirka 1 km
+// och sparas inte. Det enda som skickas iväg är ortnamn och koordinater till Open-Meteo.
+const WMO={0:['klart','sun'],1:['mest klart','sun'],2:['halvklart','cloud'],3:['mulet','cloud'],45:['dimma','mist'],48:['dimma','mist'],51:['lätt duggregn','cloud-rain'],53:['duggregn','cloud-rain'],55:['tätt duggregn','cloud-rain'],56:['underkylt duggregn','cloud-rain'],57:['underkylt duggregn','cloud-rain'],61:['lätt regn','cloud-rain'],63:['regn','cloud-rain'],65:['kraftigt regn','cloud-rain'],66:['underkylt regn','cloud-rain'],67:['underkylt regn','cloud-rain'],71:['lätt snöfall','cloud-snow'],73:['snöfall','cloud-snow'],75:['kraftigt snöfall','cloud-snow'],77:['kornsnö','cloud-snow'],80:['lätta regnskurar','cloud-rain'],81:['regnskurar','cloud-rain'],82:['skyfall','cloud-rain'],85:['snöbyar','cloud-snow'],86:['kraftiga snöbyar','cloud-snow'],95:['åska','cloud-storm'],96:['åska och hagel','cloud-storm'],97:['kraftig åska','cloud-storm'],99:['åska och hagel','cloud-storm']};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+async function getJson(url){const r=await fetch(url,{signal:AbortSignal.timeout?.(10000)});if(!r.ok)throw new Error(r.status);return r.json();}
+
+async function geocode(t){
+  const key='ferd-geo:'+t.dest,hit=ls.get(key);if(hit)return hit;
+  const d=await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place(t))}&count=10&language=sv&format=json`);
+  const l=d.results||[],c=country(t).toLowerCase();
+  const p=(c&&l.find(x=>(x.country||'').toLowerCase()===c))||l[0];if(!p)return null;
+  const g={lat:p.latitude,lon:p.longitude};ls.set(key,g);return g;
+}
+let pos=null,posErr='';
+function getPos(){
+  if(!ls.get('ferd-loc')||!navigator.geolocation)return Promise.resolve(null);
+  if(pos&&Date.now()-pos.at<6e5)return Promise.resolve(pos);
+  return new Promise(res=>navigator.geolocation.getCurrentPosition(
+    p=>{posErr='';pos={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),at:Date.now()};res(pos);},
+    e=>{posErr=e.code===1?'Ferð får inte se din plats. Slå på det i webbläsarens inställningar.':'Hittade inte din plats just nu.';if(e.code===1)ls.del('ferd-loc');res(null);},
+    {maximumAge:6e5,timeout:12000}));
+}
+function km(a,b){const r=Math.PI/180,h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+async function weatherAt(g){
+  const key=`ferd-w:${g.lat.toFixed(2)},${g.lon.toFixed(2)}`,old=ls.get(key);
+  if(old&&Date.now()-old.at<18e5)return old;
+  try{
+    const c=(await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto`)).current;
+    const w={t:Math.round(c.temperature_2m),code:c.weather_code,wind:Math.round(c.wind_speed_10m),at:Date.now()};ls.set(key,w);return w;
+  }catch(e){if(old&&Date.now()-old.at<432e5)return old;throw e;}
+}
+// Rutan ritas tom direkt och fylls i när svaren kommer
+let wSeq=0;
+function weatherBox(t){
+  const id='w'+(++wSeq);
+  setTimeout(()=>fillWeather(id,t));
+  return`<section class="f-box f-weather" id="${id}" aria-live="polite"><h3>Väder just nu</h3><p>Hämtar…</p></section>`;
+}
+async function fillWeather(id,t){
+  let html='';
+  try{
+    const [here,there]=await Promise.all([getPos(),t?geocode(t):null]);
+    const dist=here&&there?km(here,there):null,near=dist!==null&&dist<50,g=t?(near?here:there):here;
+    if(g){
+      const w=await weatherAt(g),[txt,icon]=WMO[w.code]||['','cloud'],old=Date.now()-w.at>36e5;
+      html=`<h3>${t?esc(place(t)):'Där du är'} just nu</h3><div class="f-wrow"><i class="ti ti-${icon}" aria-hidden="true"></i><b>${String(w.t).replace('-','−')}°</b><span>${txt}<br>vind ${w.wind} m/s</span></div>`
+        +(old?`<p>Hämtat kl. ${new Date(w.at).toTimeString().slice(0,5)}</p>`:'')
+        +(dist!==null?`<p><i class="ti ti-map-pin"></i> ${near?'Du är framme.':`${Math.round(dist).toLocaleString('sv-SE')} km från dig.`}</p>`:'');
+    }else html=t?`<h3>Väder</h3><p>Hittar inte ${esc(place(t))} på kartan.</p>`:'<h3>Väder där du är</h3>';
+  }catch(e){html=`<h3>Väder</h3><p>${navigator.onLine===false?'Du är offline.':'Vädret gick inte att hämta just nu.'}</p>`;}
+  const el=document.getElementById(id);if(!el)return;
+  if(!ls.get('ferd-loc'))html+=(posErr?`<p>${posErr}</p>`:'')+'<button class="btn btn-sm f-loc" onclick="useLocation()"><i class="ti ti-current-location"></i> Använd min plats</button>';
+  else if(posErr)html+=`<p>${posErr}</p>`;
+  el.innerHTML=html+'<a class="f-credit" href="https://open-meteo.com/" target="_blank" rel="noopener">Väder: Open-Meteo</a>';
+}
+function useLocation(){ls.set('ferd-loc',1);posErr='';showView(S.back||'home');}
+function stopLocation(){ls.del('ferd-loc');pos=null;posErr='';renderDataStatus();showView('home');}
+
+// ── Fäst: foto, kvitto, ljud och rad ─────────────────────────────────
+// Filerna ligger var för sig i IndexedDB (media:<id>), resan har bara en lista
+const PIN={photo:['Foto','camera'],receipt:['Kvitto','receipt'],audio:['Ljud','microphone'],text:['Rad','pencil']};
+const pins=t=>t.pins||[];
+const mediaKey=id=>'media:'+id;
+const urls=new Map();
+async function mediaUrl(id){
+  if(!urls.has(id)){const m=await idbGet(mediaKey(id));if(!m)return'';urls.set(id,URL.createObjectURL(new Blob([m.buf],{type:m.type})));}
+  return urls.get(id);
+}
+function hydrate(root=document){
+  root.querySelectorAll('[data-media]').forEach(async el=>{
+    const id=el.dataset.media;el.removeAttribute('data-media');
+    try{const u=await mediaUrl(id);if(u)el.src=u;else el.replaceWith('Filen saknas');}catch(e){console.error(e);}
+  });
+}
+async function gcMedia(){ // tar bort filer som ingen resa längre pekar på
+  const keep=new Set(S.trips.flatMap(t=>pins(t).map(p=>mediaKey(p.id))));
+  const db=await idb(),tx=db.transaction(DB_STORE,'readwrite'),st=tx.objectStore(DB_STORE),r=st.getAllKeys();
+  r.onsuccess=()=>r.result.forEach(k=>{if(String(k).startsWith('media:')&&!keep.has(k)){st.delete(k);const id=k.slice(6);if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id);}}});
+}
+const pinButtons=t=>`<div class="f-pinbtns">${Object.entries(PIN).map(([k,[l,i]])=>`<button class="${k==='text'?'f-yellow':''}" onclick="startPin(${t.id},'${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join('')}</div>`;
+function pinGrid(t,list){
+  return list.length?`<div class="f-pins">${[...list].reverse().map(p=>{
+    const when=`${fmt(p.date)} ${p.time}`,cap=[p.amount,p.text].filter(Boolean).join(' · ');
+    const body=p.kind==='photo'||p.kind==='receipt'?`<button class="f-pinpic" onclick="openPin(${t.id},${p.id})" aria-label="Öppna ${PIN[p.kind][0].toLowerCase()}, ${when}"><img data-media="${p.id}" alt=""></button>`:p.kind==='audio'?`<audio controls preload="metadata" data-media="${p.id}"></audio>`:'';
+    return`<figure class="f-pin ${p.kind}">${body}<figcaption>${cap?`<span>${esc(cap)}</span>`:''}<small>${PIN[p.kind][0]} · ${when}<button onclick="removePin(${t.id},${p.id})" aria-label="Ta bort"><i class="ti ti-trash"></i></button></small></figcaption></figure>`;}).join('')}</div>`:'';
+}
+let P=null;
+function startPin(tid,kind){
+  dropPin();P={tid,kind,blob:null};
+  if(kind==='photo'||kind==='receipt'){const i=document.getElementById('pin-file');i.value='';i.click();}
+  else pinSheet();
+}
+async function pinFile(input){
+  const f=input.files[0];if(!f||!P)return;
+  const me=P;
+  try{me.blob=await shrink(f);}catch(e){alert('Bilden gick inte att läsa.');return;}
+  if(P===me)pinSheet();
+}
+async function shrink(f){ // högst 1600 px på längsta sidan
+  const u=URL.createObjectURL(f),img=new Image();
+  try{
+    img.src=u;await img.decode();
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('tom bild')),'image/jpeg',.82));
+  }finally{URL.revokeObjectURL(u);}
+}
+function pinSheet(){
+  const {kind}=P,el=document.getElementById('pin-body');
+  if(P.blob&&!P.url)P.url=URL.createObjectURL(P.blob);
+  const media=kind==='audio'?(P.blob?`<audio controls src="${P.url}"></audio>`:`<button class="btn f-rec ${P.rec?'on':''}" onclick="${P.rec?'stopRec()':'startRec()'}"><i class="ti ti-${P.rec?'player-stop':'microphone'}"></i> ${P.rec?'Stoppa <span id="rec-time">0:00</span>':'Spela in'}</button><p class="data-text">Högst tre minuter.</p>`)
+    :P.blob?`<img class="f-preview" src="${P.url}" alt="Förhandsvisning">`:'';
+  const ready=kind==='text'||P.blob;
+  el.innerHTML=`<div class="modal-title">${PIN[kind][0]}</div>${media}
+    ${kind==='receipt'?'<div class="form-group"><label class="form-label" for="pin-amount">Belopp</label><input class="form-input" id="pin-amount" placeholder="T.ex. 189 kr"></div>':''}
+    ${ready?(kind==='text'?'<div class="form-group"><label class="form-label" for="pin-text">Vad vill du minnas?</label><textarea class="reflect-textarea" id="pin-text"></textarea></div>':'<div class="form-group"><label class="form-label" for="pin-text">Anteckning</label><input class="form-input" id="pin-text" placeholder="Valfritt"></div>'):''}
+    <div class="modal-footer"><button class="btn" onclick="closeModal('pin')">Avbryt</button>${ready?'<button class="btn btn-acid" id="pin-save" onclick="savePin()">Fäst</button>':''}</div>`;
+  openModal('pin');
+}
+async function startRec(){
+  const me=P;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Den här webbläsaren kan inte spela in ljud.');return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('Ferð får inte använda mikrofonen. Slå på det i webbläsarens inställningar.');return;}
+  if(P!==me||me.rec){stream.getTracks().forEach(x=>x.stop());return;}
+  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+  const rec=new MediaRecorder(stream,type?{mimeType:type}:{}),parts=[],t0=Date.now();
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  rec.onstop=()=>{clearInterval(me.timer);stream.getTracks().forEach(x=>x.stop());me.rec=null;if(P===me){me.blob=new Blob(parts,{type:rec.mimeType||type||'audio/mp4'});pinSheet();}};
+  me.rec=rec;rec.start();pinSheet();
+  me.timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),e=document.getElementById('rec-time');if(e)e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s>=180)stopRec();},250);
+}
+function stopRec(){if(P?.rec?.state==='recording')P.rec.stop();}
+function dropPin(){const o=P;P=null;if(!o)return;if(o.rec?.state==='recording')o.rec.stop();if(o.url)URL.revokeObjectURL(o.url);}
+async function savePin(){
+  const me=P,v=id=>document.getElementById(id)?.value.trim()||'',text=v('pin-text'),amount=v('pin-amount');
+  if(!me||(me.kind==='text'&&!text))return;
+  document.getElementById('pin-save').disabled=true;
+  const now=getLocalNow(),id=Date.now(),t=S.trips.find(x=>x.id===me.tid);
+  try{if(me.blob)await idbSet(mediaKey(id),{type:me.blob.type,buf:await me.blob.arrayBuffer()});}
+  catch(e){console.error(e);alert('Det fick inte plats på enheten. Exportera en backup och ta bort något gammalt.');document.getElementById('pin-save').disabled=false;return;}
+  (t.pins??=[]).push({id,kind:me.kind,text,amount,date:now.date,time:now.time});
+  save();closeModal('pin');afterPin();
+}
+function afterPin(){if(ferdCurrentView==='detail')renderPins();else showView(ferdCurrentView);}
+function removePin(tid,id){
+  if(!confirm('Ta bort det här? Det går inte att ångra.'))return;
+  const t=S.trips.find(x=>x.id===tid);t.pins=pins(t).filter(p=>p.id!==id);
+  save();gcMedia();closeModal('pin');afterPin();
+}
+function openPin(tid,id){
+  const p=pins(S.trips.find(t=>t.id===tid)).find(p=>p.id===id),cap=[p.amount,p.text].filter(Boolean).join(' · ');
+  document.getElementById('pin-body').innerHTML=`<img class="f-preview" data-media="${p.id}" alt="${esc(cap||PIN[p.kind][0])}">${cap?`<p>${esc(cap)}</p>`:''}<div class="modal-footer"><button class="btn" onclick="closeModal('pin')">Stäng</button></div>`;
+  openModal('pin');hydrate(document.getElementById('pin-body'));
+}
+function renderPins(){
+  const t=S.currentTrip,el=document.getElementById('tab-pins');
+  el.innerHTML=pinButtons(t)+(pinGrid(t,pins(t))||emptyBox('Inget fäst än','Foton, kvitton, ljud och korta rader från resan samlas här.'));hydrate(el);
 }
 
 function openTrip(id){
-  S.currentTrip=S.trips.find(t=>t.id===id);
-  const t=S.currentTrip;
-  const pLabel={dream:'Drömresa',plan:'Planerar · aktiv',now:'✈️ Pågår nu',past:'Avslutad'};
-  const pColor={dream:ACCENT_COLORS[1],plan:ACCENT_COLORS[0],now:'#7B5CF5',past:ACCENT_COLORS[3]};
-  document.getElementById('d-eyebrow').textContent=pLabel[t.phase];
-  document.getElementById('d-eyebrow').style.color=pColor[t.phase];
-  document.getElementById('d-bigname').textContent=t.dest.split(',')[0].toUpperCase();
-  document.getElementById('d-bigname').style.color=t.phase==='now'?'#7B5CF5':t.phase==='plan'?'var(--acid)':'var(--ink)';
-  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${fmtRange(t.from,t.to,fmtFull)}</span><span><i class="ti ti-users"></i> ${t.people.join(', ')}</span>`;
+  const t=S.currentTrip=S.trips.find(t=>t.id===id);
+  renderDetailHead();
   showView('detail');
-  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('active',i===0));
-  showDTab('itinerary',document.querySelector('.dtab'));
+  showDTab(t.phase==='past'?'reflect':'itinerary',document.querySelectorAll('.dtab')[t.phase==='past'?3:0]);
+}
+function renderDetailHead(){
+  const t=S.currentTrip;
+  document.getElementById('d-eyebrow').textContent=[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ').toUpperCase();
+  document.getElementById('d-bigname').textContent=place(t);
+  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${fmtRange(t.from,t.to,fmtFull)}</span><span><i class="ti ti-users"></i> ${esc(t.people.join(', '))}</span>`;
+  document.getElementById('d-why').textContent=t.why||'';
+  document.getElementById('d-phase').innerHTML=PHASES.map(p=>`<button class="${p===t.phase?'on':''}" aria-pressed="${p===t.phase}" onclick="setPhase('${p}')">${PHASE_LABEL[p]}</button>`).join('');
+}
+function setPhase(p){
+  const t=S.currentTrip;if(t.phase===p)return;
+  t.phase=p;save();renderDetailHead();showView('detail');
+  if(!document.getElementById('tab-reflect').classList.contains('hidden'))renderReflect();
 }
 
 function showDTab(tab,btn){
-  ['itinerary','checklist','live','reflect'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
+  ['itinerary','checklist','pins','reflect'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
   document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');
   if(tab==='itinerary')renderItinerary();
   if(tab==='checklist')renderChecklist();
-  if(tab==='live')renderLive();
+  if(tab==='pins')renderPins();
   if(tab==='reflect')renderReflect();
 }
 
@@ -617,7 +792,7 @@ function renderItinerary(){
   const t=S.currentTrip;
   const el=document.getElementById('itin-days');
   if(!t.events.length){el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><h3>Inga händelser ännu</h3><p>Lägg till tåg, boende och aktiviteter.</p></div>`;return;}
-  const simNow=getSimNow(t);
+  const simNow=getLocalNow();
   const byDate={};
   t.events.forEach(e=>{const k=e.date||'';if(!byDate[k])byDate[k]=[];byDate[k].push(e)});
   // find index of next event
@@ -678,82 +853,6 @@ function addCheck(cat){
   S.currentTrip.checklist[cat].push(v);inp.value='';save();renderChecklist();
 }
 
-function renderLive(){
-  const t=S.currentTrip;
-  const el=document.getElementById('live-content');
-
-  if(t.phase!=='now'){
-    // Not active trip — show simple upcoming
-    const upcoming=[...t.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,4);
-    el.innerHTML=`
-      <div class="weather-strip">
-        <div class="weather-emoji">⛅</div>
-        <div class="weather-info">
-          <div class="weather-city">${t.dest.split(',')[0]}</div>
-          <div class="weather-desc">Väder visas när resan är aktiv</div>
-        </div>
-        <div class="weather-temp">–°</div>
-      </div>
-      <div class="timeline-label">Kommande händelser</div>
-      ${upcoming.map((e,i)=>`<div class="ev-row">
-        <div class="ev-time">${e.time||'–'}</div>
-        <div class="ev-spine"><div class="ev-dot ${i===0?'f':''}"></div>${i<upcoming.length-1?'<div class="ev-connector"></div>':''}</div>
-        <div class="ev-card"><div class="ev-top"><div class="ev-name">${TYPE_EMOJI[e.type]||''} ${e.name}</div><span class="ev-tbadge t-${e.type}">${TYPE_LABEL[e.type]}</span></div>${e.note?`<div class="ev-note">${e.note}</div>`:''}</div>
-      </div>`).join('')}`;
-    return;
-  }
-
-  // Active trip — rich live view
-  const simNow=getSimNow(t);
-  const allSorted=[...t.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const nextEv=allSorted.find(e=>getEventStatus(e,simNow)==='future');
-  const currentEv=allSorted.find(e=>getEventStatus(e,simNow)==='active');
-  const remaining=allSorted.filter(e=>getEventStatus(e,simNow)==='future').slice(0,3);
-
-  // Location logic
-  const loc=simNow.date==='2026-06-13'?'Umeå':'På väg';
-
-  let nextUpHtml='';
-  const showEv=currentEv||nextEv;
-  if(showEv){
-    nextUpHtml=`<div class="next-up-card">
-      <div class="next-up-eyebrow">${currentEv?'Pågår nu':'Nästa upp'}</div>
-      <div class="next-up-name">${TYPE_EMOJI[showEv.type]||''} ${showEv.name}</div>
-      <div class="next-up-meta">${showEv.note||'Klockan '+showEv.time}</div>
-      <div class="next-up-time">${showEv.time}</div>
-      ${showEv.link?`<a class="link-btn" href="${showEv.link}" target="_blank"><i class="ti ti-external-link" style="font-size:11px"></i> Öppna hemsida</a>`:''}
-    </div>`;
-  }
-
-  const remainingHtml=remaining.length?`
-    <div class="timeline-label">Senare idag</div>
-    ${remaining.map((e,i)=>`<div class="ev-row">
-      <div class="ev-time">${e.time||'–'}</div>
-      <div class="ev-spine"><div class="ev-dot ${i===0?'next':''}"></div>${i<remaining.length-1?'<div class="ev-connector"></div>':''}</div>
-      <div class="ev-card"><div class="ev-top"><div class="ev-name">${TYPE_EMOJI[e.type]||''} ${e.name}</div><span class="ev-tbadge t-${e.type}">${TYPE_LABEL[e.type]}</span></div>${e.note?`<div class="ev-note">${e.note}</div>`:''}</div>
-    </div>`).join('')}`:'';
-
-  el.innerHTML=`
-    <div class="live-header">
-      <div class="live-status-row">
-        <div class="live-pulse"><span class="pulse-dot"></span> Live</div>
-        <span style="font-size:11px;color:var(--ink3)">${simNow.date} · ${simNow.time}</span>
-      </div>
-      <div class="live-where">${loc.toUpperCase()}</div>
-      <div class="live-subtext">Med ${t.people.join(' & ')}</div>
-    </div>
-    <div class="weather-strip">
-      <div class="weather-emoji">🌤️</div>
-      <div class="weather-info">
-        <div class="weather-city">${loc}</div>
-        <div class="weather-desc">Mestadels soligt · 17° · vind 5 m/s</div>
-      </div>
-      <div class="weather-temp">17°</div>
-    </div>
-    ${nextUpHtml}
-    ${remainingHtml}`;
-}
-
 function renderReflect(){
   const t=S.currentTrip;
   const el=document.getElementById('reflect-area');
@@ -771,74 +870,44 @@ function renderReflect(){
 }
 
 function setRating(n){S.currentTrip.rating=n;save();renderReflect();}
-function markPast(){S.currentTrip.phase='past';S.currentTrip.progress=100;save();renderReflect();}
-
-function renderWishlist(){
-  const wb=document.getElementById('wish-badge');if(wb)wb.textContent=S.wishes.length;;
-  document.getElementById('wish-hero-count').textContent=`${S.wishes.length} resmål`;
-  const el=document.getElementById('wish-list');
-  if(!S.wishes.length){el.innerHTML=`<div class="empty"><i class="ti ti-heart-off"></i><h3>Önskelistan är tom</h3></div>`;return;}
-  const accents=['#C8F135','#FF5C00','#7B5CF5','#4ADE80','#60A5FA'];
-  el.innerHTML=S.wishes.map((w,i)=>`
-    <div class="wish-item">
-      <div class="wish-accent" style="background:${accents[i%accents.length]}"></div>
-      <div class="wish-emoji">${w.emoji}</div>
-      <div class="wish-body">
-        <div class="wish-place">${w.place.toUpperCase()}</div>
-        <div class="wish-why">${w.why}</div>
-        <div class="wish-tags">${w.tags.map(t=>`<span class="wish-tag">${t}</span>`).join('')}</div>
-      </div>
-      <div class="wish-cta"><button class="btn btn-sm" onclick="convertWish(${w.id})">Planera →</button></div>
-    </div>`).join('');
-}
-
-function convertWish(id){
-  const w=S.wishes.find(x=>x.id===id);
-  document.getElementById('f-dest').value=w.place;
-  openModal('trip');
-}
-
-function renderMemories(){
-  const past=S.trips.filter(t=>t.phase==='past');
-  document.getElementById('mem-count').textContent=`${past.length} resa${past.length!==1?'r':''}`;
-  const el=document.getElementById('memories-list');
-  if(!past.length){el.innerHTML=`<div class="empty"><i class="ti ti-book-off"></i><h3>Inga avklarade resor ännu</h3></div>`;return;}
-  el.innerHTML=past.map(t=>`
-    <div class="memory-item">
-      <div class="memory-top">
-        <div class="memory-dest">${t.dest.split(',')[0].toUpperCase()}</div>
-        <div class="memory-date">${fmtRange(t.from,t.to,fmtFull)}</div>
-      </div>
-      <div class="memory-stars">${'★'.repeat(t.rating||4)}${'☆'.repeat(5-(t.rating||4))}</div>
-      <div class="memory-text">${t.reflection||'Inga anteckningar.'}</div>
-    </div>`).join('');
-}
+function markPast(){setPhase('past');showDTab('reflect',document.querySelectorAll('.dtab')[3]);}
 
 function openModal(id){
   document.getElementById('modal-'+id).classList.add('open');
   if(id==='data')renderDataStatus();
-  if(id==='trip'){S.tripPhase='dream';document.querySelectorAll('#modal-trip .opt-pill').forEach((b,i)=>b.classList.toggle('sel',i===0));}
   if(id==='event'){S.evType='train';document.querySelectorAll('#modal-event .opt-pill').forEach((b,i)=>b.classList.toggle('sel',i===0));if(S.currentTrip?.from)document.getElementById('ev-date').value=S.currentTrip.from;}
 }
-function closeModal(id){document.getElementById('modal-'+id).classList.remove('open');}
+function closeModal(id){if(id==='pin')dropPin();document.getElementById('modal-'+id).classList.remove('open');}
 function overlayClose(e,id){if(e.target===document.getElementById('modal-'+id))closeModal(id);}
 
 function setPill(btn,group,val){
   btn.closest('.opt-pills').querySelectorAll('.opt-pill').forEach(b=>b.classList.remove('sel'));
   btn.classList.add('sel');
-  if(group==='trip-phase')S.tripPhase=val;
+  if(group==='trip-mood')S.tripMood=val;
   if(group==='ev-type')S.evType=val;
 }
 
+function openTripForm(phase){
+  S.tripPhase=phase;S.tripMood='';
+  document.getElementById('trip-title').textContent=phase==='dream'?'Spara en drömresa':'Planera en resa';
+  document.getElementById('modal-trip').dataset.phase=phase;
+  document.getElementById('f-mood').innerHTML=[['','Ferð väljer'],...Object.entries(MOODS).map(([k,m])=>[k,m.label])]
+    .map(([k,l],i)=>`<button class="opt-pill ${i?'':'sel'}" onclick="setPill(this,'trip-mood','${k}')">${l}</button>`).join('');
+  openModal('trip');
+}
 function saveTrip(){
-  const dest=document.getElementById('f-dest').value.trim();
-  if(!dest)return;
-  const people=document.getElementById('f-people').value.split(',').map(s=>s.trim()).filter(Boolean);
-  S.trips.unshift({id:Date.now(),dest,from:document.getElementById('f-from').value,to:document.getElementById('f-to').value,people:people.length?people:['Jag'],phase:S.tripPhase,progress:0,rating:0,events:[],checklist:{pack:[],todo:[]},packDone:[],todoDone:[],reflection:''});
+  const val=id=>document.getElementById(id).value.trim();
+  const dest=val('f-dest');
+  if(!dest){document.getElementById('f-dest').focus();return;}
+  const dream=S.tripPhase==='dream';
+  const people=dream?[]:val('f-people').split(',').map(s=>s.trim()).filter(Boolean);
+  S.trips.unshift({id:Date.now(),dest,from:dream?'':val('f-from'),to:dream?'':val('f-to'),people:people.length?people:['Jag'],phase:S.tripPhase,
+    why:dream?val('f-why'):'',note:dream?val('f-note'):'',mood:S.tripMood,tags:[],
+    progress:0,rating:0,events:[],checklist:{pack:[],todo:[]},packDone:[],todoDone:[],reflection:''});
   save();
   closeModal('trip');
-  ['f-dest','f-from','f-to','f-people'].forEach(id=>document.getElementById(id).value='');
-  renderTrips();
+  ['f-dest','f-why','f-note','f-from','f-to','f-people'].forEach(id=>document.getElementById(id).value='');
+  showView(S.tripPhase);
 }
 
 function saveEvent(){
@@ -851,22 +920,8 @@ function saveEvent(){
   renderItinerary();
 }
 
-function saveWish(){
-  const place=document.getElementById('w-place').value.trim();
-  if(!place)return;
-  const tags=document.getElementById('w-tags').value.split(',').map(s=>s.trim()).filter(Boolean);
-  S.wishes.push({id:Date.now(),place,why:document.getElementById('w-why').value.trim(),tags,emoji:WISH_EMOJIS[Math.floor(Math.random()*WISH_EMOJIS.length)]});
-  save();
-  closeModal('wish');
-  ['w-place','w-why','w-tags'].forEach(id=>document.getElementById(id).value='');
-  renderWishlist();
-}
-
-
-
-
 // ── Lagring: allt sparas lokalt i IndexedDB ──────────────────────────
-const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=1;
+const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=3;
 let _db=null, lastSaved=null, persistState='unknown';
 function idb(){
   if(!_db)_db=new Promise((res,rej)=>{
@@ -890,7 +945,21 @@ function snapshot(){return{version:DATA_VERSION,savedAt:new Date().toISOString()
 // Kontrollerar formatet och uppgraderar äldre versioner (när det finns några)
 function migrate(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.trips)||!Array.isArray(d.wishes))return null;
-  if(!d.version)d.version=1; // framtida versioner uppgraderas här, steg för steg
+  if(!d.version)d.version=1;
+  if(d.version<2){ // v2: önskelistan är drömfasen, så önskningarna blir drömresor
+    const ids=new Set(d.trips.map(t=>t.id));
+    d.wishes.forEach((w,i)=>{
+      let id=w.id;while(ids.has(id))id=Date.now()+i+ids.size;ids.add(id);
+      d.trips.push({id,dest:w.place,from:'',to:'',people:['Jag'],phase:'dream',why:w.why||'',note:'',mood:'',tags:w.tags||[],
+        progress:0,rating:0,events:[],checklist:{pack:[],todo:[]},packDone:[],todoDone:[],reflection:''});
+    });
+    d.wishes=[];d.version=2;
+  }
+  if(d.version<3){ // v3: Belfast flyttas till augusti 2027
+    const b=d.trips.find(t=>t.id===1&&t.phase==='plan'&&/^Belfast/.test(t.dest)&&t.from==='2026-08-12');
+    if(b){const y=x=>x?x.replace(/^2026/,'2027'):x;b.from=y(b.from);b.to=y(b.to);b.events.forEach(e=>e.date=y(e.date));}
+    d.version=3;
+  }
   return d;
 }
 function save(){
@@ -899,9 +968,12 @@ function save(){
 }
 async function load(){
   try{
-    const d=migrate(await idbGet(DATA_KEY));
-    if(d){S.trips=d.trips;S.wishes=d.wishes;lastSaved=d.savedAt||null;}
-    else save(); // första starten: exempeldatan blir utgångsläget
+    const raw=await idbGet(DATA_KEY);
+    const old=raw&&(raw.version||1)<DATA_VERSION;
+    if(old)await idbSet('state-v'+(raw.version||1),JSON.parse(JSON.stringify(raw))); // orörd kopia före uppgradering
+    const d=migrate(raw)||migrate({version:1,trips:S.trips,wishes:S.wishes}); // första starten: exempeldatan
+    S.trips=d.trips;S.wishes=d.wishes;lastSaved=d.savedAt||null;
+    if(old||!raw)save();
   }catch(e){console.error('Kunde inte läsa sparad data',e);}
 }
 async function askPersist(){
@@ -914,36 +986,49 @@ async function askPersist(){
 function renderDataStatus(){
   const p={yes:'Skyddad – webbläsaren rensar inte datan automatiskt.',no:'Inte skyddad – lägg Ferð på hemskärmen och exportera backup ibland.',unsupported:'Webbläsaren kan inte skydda datan – exportera backup ibland.',unknown:'Kollar skydd…'}[persistState];
   const when=lastSaved?new Date(lastSaved).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'–';
-  document.getElementById('data-status').innerHTML=`${S.trips.length} resor · ${S.wishes.length} önskningar · senast sparat ${when}<br>${p}`;
+  document.getElementById('data-status').innerHTML=`${S.trips.length} resor · senast sparat ${when}<br>Senaste backup: ${ls.get('ferd-exported')?new Date(ls.get('ferd-exported')).toLocaleDateString('sv-SE'):'aldrig'}<br>${p}${ls.get('ferd-loc')?'<br><button class="f-more" onclick="closeModal(\'data\');stopLocation()">Sluta använda min plats</button>':''}`;
 }
-function exportData(){
-  const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`ferd-backup-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+const toDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+async function exportData(){
+  try{
+    const snap=snapshot(),media={};
+    for(const p of S.trips.flatMap(pins)){const m=await idbGet(mediaKey(p.id));if(m)media[p.id]=await toDataUrl(new Blob([m.buf],{type:m.type}));}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({...snap,media})],{type:'application/json'}));
+    a.download=`ferd-backup-${getLocalNow().date}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    ls.set('ferd-exported',Date.now());renderDataStatus();
+  }catch(e){console.error(e);alert('Backupen gick inte att skapa.');}
 }
-function importData(input){
+async function importData(input){
   const f=input.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    let d=null;try{d=migrate(JSON.parse(r.result));}catch(e){}
-    input.value='';
-    if(!d){alert('Filen ser inte ut som en Ferð-backup.');return;}
-    if(!confirm(`Ersätta allt i Ferð med backupen? Den innehåller ${d.trips.length} resor och ${d.wishes.length} önskningar.`))return;
-    S.trips=d.trips;S.wishes=d.wishes;S.currentTrip=null;
-    save();closeModal('data');showView('trips');
-  };
-  r.readAsText(f);
+  let d=null;try{d=migrate(JSON.parse(await f.text()));}catch(e){}
+  input.value='';
+  if(!d){alert('Filen ser inte ut som en Ferð-backup.');return;}
+  if(!confirm(`Ersätta allt i Ferð med backupen? Den innehåller ${d.trips.length} resor.`))return;
+  try{
+    for(const [id,u] of Object.entries(d.media||{})){
+      const m=/^data:([^,]*);base64,(.*)$/s.exec(u);if(!m)continue;
+      await idbSet(mediaKey(id),{type:m[1],buf:Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)).buffer});
+    }
+  }catch(e){console.error(e);alert('Bilderna och ljudet fick inte plats. Inget har ersatts.');gcMedia();return;}
+  S.trips=d.trips;S.wishes=d.wishes;S.currentTrip=null;
+  save();gcMedia();closeModal('data');showView('home');
 }
 
 (async()=>{
   await load();
-  renderTrips();
-  const wb=document.getElementById('wish-badge');if(wb)wb.textContent=S.wishes.length;
+  startTrips();
+  showView('home');
   persistState=await askPersist();
 })();
+
+// Tillbaka i appen: ny tid, nytt väder
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||document.querySelector('.modal-overlay.open'))return;
+  startTrips();if(['home','now'].includes(ferdCurrentView))showView(ferdCurrentView);
+});
 
 // Register service worker
 if('serviceWorker' in navigator){

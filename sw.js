@@ -1,8 +1,8 @@
-const CACHE = 'ferd-v4';
+const CACHE = 'ferd-v5';
 const ASSETS = [
   '/wandr/',
   '/wandr/index.html',
-  '/wandr/ferd.css',
+  '/wandr/ferd.css?v=5',
   '/wandr/manifest.json',
   '/wandr/icons/icon-192.png',
   '/wandr/icons/icon-512.png',
@@ -29,6 +29,9 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Vädret ska aldrig ligga kvar i cachen
+  if (new URL(e.request.url).hostname.endsWith('open-meteo.com')) return;
+
   // Network-first för HTML — hämtar alltid senaste versionen om online
   if (e.request.url.endsWith('.html') || e.request.url.endsWith('/wandr/')) {
     e.respondWith(

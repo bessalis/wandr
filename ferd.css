@@ -31,8 +31,8 @@
 html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);color:var(--ferd-ink)}
 
 /* ---------- Tryck: skugga betyder klickbar ---------- */
-.btn,.trip-row,.bn-item,.ptab,.dtab,.opt-pill,.star{transition:transform 90ms ease-out,box-shadow 90ms ease-out,background .2s}
-.btn:active,.trip-row:active{transform:translate(4px,4px);box-shadow:var(--ferd-shadow-pressed)!important}
+.btn,.f-row,.f-card,.bn-item,.dtab,.opt-pill,.star{transition:transform 90ms ease-out,box-shadow 90ms ease-out,background .2s}
+.btn:active,.f-row:active,.f-card:active{transform:translate(4px,4px);box-shadow:var(--ferd-shadow-pressed)!important}
 
 /* ---------- Toppfält ---------- */
 .topbar{background:var(--ferd-paper);border-bottom:3px solid var(--ferd-ink);padding:12px 20px}
@@ -51,30 +51,10 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .page-hero{padding:22px 20px 0}
 .hero-eyebrow{display:inline-block;border:2px solid var(--ferd-ink);padding:3px 10px;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12px;letter-spacing:.02em;margin-bottom:8px}
 .hero-title{font-family:var(--font-display);font-weight:900;font-size:64px;letter-spacing:-.02em;line-height:.92;color:var(--ferd-ink)!important;margin-bottom:6px}
-.hero-count{font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--ferd-ink);display:inline-block;background:var(--ferd-ink);color:var(--ferd-paper);padding:3px 9px;margin-bottom:22px}
 
-/* ---------- Fasflikar (filter) ---------- */
-.phase-tabs{gap:8px}
-.ptab{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;padding:6px 12px}
-.ptab.active{background:var(--ferd-ink);color:var(--ferd-paper);border-color:var(--ferd-ink)}
 
 /* ---------- Reselista: kort med skugga (klickbara) ---------- */
-.trip-list{gap:16px}
-.trip-row,.trip-row:first-child{border:3px solid var(--ferd-ink);background:var(--ferd-surface);box-shadow:var(--ferd-shadow);padding:14px 14px}
-.trip-row:hover .trip-name{color:var(--ferd-ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:var(--ferd-accent)}
-.trip-name{font-family:var(--font-ui);font-weight:700;font-size:24px;letter-spacing:-.02em}
-.trip-meta{font-family:var(--font-mono);font-weight:500;font-size:11.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:0 6px}
-.prog-bar{height:10px;border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
-.prog-fill{border-radius:0;border-right:2px solid var(--ferd-ink)}
-.prog-pct{font-family:var(--font-mono);color:var(--ferd-ink)}
 /* Etiketter är platta: ram, ingen skugga */
-.phase-badge{border:2px solid var(--ferd-ink);border-radius:0;font-family:var(--font-mono);letter-spacing:.02em;color:var(--ferd-ink)!important}
-.pb-dream{background:var(--ferd-note)}
-.pb-plan{background:var(--ferd-accent)}
-.pb-now{background:var(--ferd-ink);color:var(--ferd-paper)!important}
-.pb-past{background:var(--bg3)}
-.av{border:2px solid var(--ferd-ink);border-radius:0;color:var(--ferd-ink)!important}
-.av1,.av2{color:#fff!important}
 
 /* ---------- Detaljvy ---------- */
 .back-btn{font-family:var(--font-mono);font-weight:700;color:var(--ferd-ink);border:2px solid var(--ferd-ink);padding:5px 10px;background:var(--ferd-surface);box-shadow:var(--ferd-shadow-sm)}
@@ -102,7 +82,7 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .t-train{background:#D9D2F7}.t-hotel{background:#CDEBD3}.t-activity{background:#FAD4B8}
 .t-food{background:var(--ferd-note)}.t-flight{background:#CFE3F5}.t-vibes{background:#E9D6F5}.t-shopping{background:#F7D0E2}
 .link-btn{color:var(--ferd-ink);text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:3px}
-.sec-label,.cl-title,.timeline-label,.form-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
+.sec-label,.cl-title,.form-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
 
 /* ---------- Checklista ---------- */
 .cl-item{border:2px solid var(--ferd-ink);background:var(--ferd-surface);margin-bottom:-2px;border-radius:0}
@@ -114,32 +94,13 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .add-input,.form-input,.reflect-textarea{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink)}
 .add-input:focus,.form-input:focus,.reflect-textarea:focus{border-color:var(--ferd-ink);outline:3px solid var(--ferd-accent);outline-offset:0}
 
-/* ---------- Just nu ---------- */
-.live-pulse{font-family:var(--font-mono);color:var(--ferd-ink)}
-.pulse-dot{border-radius:0;background:var(--ferd-ink)}
-.live-where{font-family:var(--font-display);font-weight:900;letter-spacing:-.02em}
-.next-up-card{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
-.next-up-card::before{height:8px;background:var(--ferd-accent);border-bottom:3px solid var(--ferd-ink)}
-.next-up-eyebrow{font-family:var(--font-mono);color:var(--ferd-ink);margin-top:6px}
-.next-up-name{font-family:var(--font-ui);font-size:22px}
-.next-up-time{font-family:var(--font-mono);font-weight:700;color:var(--ferd-ink)}
-.weather-strip{border:2px solid var(--ferd-ink);border-radius:0;background:var(--bg3)}
-.weather-city{font-family:var(--font-ui)}
-.weather-temp{font-family:var(--font-display);font-weight:900;color:var(--ferd-ink)}
 
 /* ---------- Reflektera & minnen ---------- */
-.reflect-card,.memory-item,.locked-box{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
-.reflect-dest,.memory-date,.reflect-dates{font-family:var(--font-mono);color:var(--ferd-ink)}
-.memory-dest{font-family:var(--font-ui);font-size:22px}
-.star.lit,.memory-stars{color:var(--ferd-ink)}
+.reflect-card,.locked-box{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface)}
+.reflect-dest,.reflect-dates{font-family:var(--font-mono);color:var(--ferd-ink)}
+.star.lit{color:var(--ferd-ink)}
 .star.lit{text-shadow:0 0 0 var(--ferd-ink)}
-.memory-text{color:var(--ink2)}
 
-/* ---------- Önskelista ---------- */
-.wish-item{border:3px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);padding-left:24px}
-.wish-accent{width:10px;border-right:3px solid var(--ferd-ink)}
-.wish-place{font-family:var(--font-ui);font-size:20px}
-.wish-tag{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-mono)}
 
 /* ---------- Bottenmeny: en klickbar list med skugga ---------- */
 .bottom-nav{background:var(--ferd-paper);border-top:0;padding:0 16px max(14px,env(safe-area-inset-bottom))}
@@ -149,7 +110,6 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .bn-item.active{background:var(--ferd-accent);color:var(--ferd-ink)}
 .bn-item i{font-size:20px}
 .bn-label{font-family:var(--font-ui);font-weight:700;font-size:11.5px}
-.bn-badge{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-ink);color:var(--ferd-accent);top:2px;right:6px}
 
 /* ---------- Tomt läge ---------- */
 .empty{border:2px dashed var(--ferd-ink);color:var(--ink2)}
@@ -165,12 +125,131 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .opt-pill.sel{background:var(--ferd-accent);color:var(--ferd-ink);border-color:var(--ferd-ink)}
 @media (max-width:600px){
   .modal-overlay{align-items:flex-end}
-  .modal-box{width:100%;max-width:none;border-left:0;border-right:0;border-bottom:0;box-shadow:none;max-height:88vh}
+  .modal-box{width:100%;max-width:none;border-left:0;border-right:0;border-bottom:0;box-shadow:none;max-height:88vh;max-height:88dvh}
   .modal-overlay.open .modal-box{animation:ferdSheet 280ms var(--ferd-ease) both}
 }
 
 /* ---------- Lappar (Ferðs röst i hörnen) ---------- */
 .ferd-note{display:inline-block;background:var(--ferd-note);border:2px solid var(--ferd-ink);padding:4px 10px;transform:rotate(-4deg);box-shadow:var(--ferd-shadow-sm);font-family:var(--font-note);font-weight:300;font-size:15px;color:var(--ferd-ink)}
+
+/* ---------- Fasvyer ---------- */
+.topbar{border-bottom:0;padding:12px 0;margin:0 20px;box-shadow:0 3px 0 var(--ferd-ink)}
+.topbar-link{background:none;border:0;min-height:44px;margin:-8px 0;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12.5px;letter-spacing:.02em;cursor:pointer}
+.main{margin-top:3px}
+.phase-view{padding:16px 26px 28px 20px}
+.phase-view>*+.f-cardwrap,.phase-view>.f-cardwrap+*,.phase-view>.f-row+*,.phase-view>.f-days+*,.phase-view>.f-box+*,.phase-view>.f-quote+*{margin-top:16px}
+.hero-eyebrow{font-size:12.5px;padding:3px 14px;margin-bottom:6px}
+.hero-title{font-size:74px;line-height:.95;letter-spacing:-.035em;margin:0 0 8px -4px}
+.hero-lead{font-size:15px;line-height:1.4;margin-bottom:14px}
+.f-cta.btn{display:flex;width:100%;padding:0;min-height:50px;font-size:18px;align-items:stretch;gap:0;text-align:left}
+.f-cta span{flex:1;padding:0 16px;align-self:center}
+.f-cta i{width:50px;border-left:3px solid var(--ferd-ink);display:grid;place-items:center;font-size:22px}
+.f-sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.f-sec h2{font-family:var(--font-ui);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.f-count{background:var(--ferd-ink);color:var(--ferd-paper);font-family:var(--font-mono);font-weight:700;font-size:12px;padding:4px 14px;text-transform:uppercase;white-space:nowrap}
+.phase-view>.f-sec+.f-cardwrap,.phase-view>.f-sec+.f-row{margin-top:0}
+
+.f-cardwrap{position:relative}
+.f-card,.f-row{display:block;width:100%;padding:0;border:3px solid var(--ferd-ink);background:var(--ferd-surface);color:var(--ferd-ink);box-shadow:var(--ferd-shadow);text-align:left;font-family:inherit;cursor:pointer}
+.f-pic{display:block;position:relative;height:170px;border-bottom:3px solid var(--ferd-ink);overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.f-tag{position:absolute;left:10px;top:10px;max-width:calc(100% - 72px);background:var(--ferd-surface);border:2px solid var(--ferd-ink);padding:2px 12px;font-family:var(--font-mono);font-weight:700;font-size:11.5px;text-transform:uppercase}
+.f-note{position:absolute;right:10px;bottom:9px;max-width:80%;background:var(--ferd-note);border:2px solid var(--ferd-ink);box-shadow:var(--ferd-shadow-sm);padding:5px 12px;transform:rotate(-5deg);font-family:var(--font-note);font-size:14px}
+.f-foot{display:flex;align-items:center;gap:12px;padding:10px 11px}
+.f-txt{flex:1;min-width:0;display:block}
+.f-name{display:block;font-family:var(--font-ui);font-weight:700;text-transform:uppercase;letter-spacing:-.03em;font-size:29px;line-height:1.05;overflow-wrap:anywhere}
+.f-sub{display:block;font-size:12.5px;line-height:1.4;margin-top:3px}
+.f-arrow{flex:none;width:38px;height:38px;border:2px solid var(--ferd-ink);display:grid;place-items:center;font-size:20px;background:var(--ferd-surface)}
+.f-card .f-arrow{background:var(--ferd-accent)}
+.f-save{position:absolute;right:13px;top:13px;width:44px;height:44px;border:2px solid var(--ferd-ink);background:var(--ferd-accent);color:var(--ferd-ink);box-shadow:var(--ferd-shadow-sm);display:grid;place-items:center;font-size:18px;cursor:pointer}
+.f-row{display:flex;align-items:stretch;min-height:60px}
+.f-thumb{flex:none;width:60px;border-right:3px solid var(--ferd-ink);display:grid;place-items:center}
+.f-row .f-txt{align-self:center;padding:8px 12px}
+.f-row .f-name{font-size:21px}
+.f-mono{display:block;font-family:var(--font-mono);font-weight:500;font-size:11.5px;text-transform:uppercase;margin-top:2px}
+.f-row .f-arrow{align-self:center;margin-right:11px}
+
+/* Platta rutor: ram men ingen skugga, för de är inte klickbara */
+.f-days,.f-box,.f-tile{list-style:none;border:3px solid var(--ferd-ink);background:var(--ferd-surface)}
+.f-days li{display:flex;gap:12px;align-items:center;padding:10px 11px}
+.f-days li+li{border-top:2px solid var(--ferd-ink)}
+.f-day{flex:none;min-width:38px;height:38px;padding:0 4px;border:2px solid var(--ferd-ink);background:var(--ferd-accent);display:grid;place-items:center;font-family:var(--font-ui);font-weight:700;font-size:14px}
+.f-days b{display:block;font-family:var(--font-ui);font-size:15px;line-height:1.25}
+.f-days small{display:block;font-size:12.5px;line-height:1.35;color:var(--ink2);margin-top:2px}
+.f-box{padding:12px 13px}
+.f-box h3,.f-tile h3{font-family:var(--font-mono);font-size:12px;font-weight:700;text-transform:uppercase}
+.f-todo{display:flex;align-items:center;gap:11px;min-height:44px;font-size:15px;cursor:pointer}
+.f-todo input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:2px solid var(--ferd-ink);background:var(--ferd-surface);display:grid;place-content:center}
+.f-todo input:checked{background:var(--ferd-accent)}
+.f-todo input:checked::after{content:'✓';font-weight:900;font-size:14px;line-height:1}
+.f-todo input:checked+span{text-decoration:line-through;color:var(--ink2)}
+.f-nexttop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.f-time{background:var(--ferd-accent);border:2px solid var(--ferd-ink);padding:2px 9px;font-family:var(--font-mono);font-weight:700;font-size:12.5px}
+.f-next h2{font-family:var(--font-ui);font-size:25px;line-height:1.08;letter-spacing:-.02em;overflow-wrap:anywhere}
+.f-next p{font-size:13.5px;line-height:1.4;color:var(--ink2);margin-top:5px}
+.f-actions{display:flex;gap:12px;margin-top:14px}
+.f-actions .btn{min-height:44px;justify-content:center;text-decoration:none;padding:0 16px}
+.f-dark.btn{flex:1;background:var(--ferd-ink);color:var(--ferd-paper);box-shadow:3px 3px 0 var(--ferd-accent)}
+.f-tile{padding:10px 12px}
+.f-tile strong{display:block;font-family:var(--font-ui);font-size:16px;line-height:1.2;margin-top:4px}
+.f-quote{background:var(--ferd-note);border:3px solid var(--ferd-ink);padding:12px 14px;font-family:var(--font-ui);font-weight:500;font-size:16px;line-height:1.35}
+
+/* Väder och plats */
+.phase-view>.empty+*{margin-top:16px}
+.detail-hero .detail-eyebrow{margin-bottom:16px}
+.phase-view>.f-tile+*{margin-top:16px}
+.f-weather p{font-size:13px;line-height:1.4;margin-top:6px}
+.f-wrow{display:flex;align-items:center;gap:12px;margin-top:4px}
+.f-wrow i{font-size:32px}
+.f-wrow b{font-weight:900;font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.f-wrow span{font-size:13.5px;line-height:1.35}
+.f-loc.btn{margin-top:10px;min-height:44px}
+.f-credit{display:block;width:max-content;margin-top:8px;font-size:11.5px;color:var(--ink2)}
+
+/* Fäst */
+.f-pinbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.f-pinbtns button{aspect-ratio:1;border:3px solid var(--ferd-ink);background:var(--ferd-surface);color:var(--ferd-ink);box-shadow:var(--ferd-shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:var(--font-mono);font-weight:700;font-size:12px;cursor:pointer}
+.f-pinbtns button:active{transform:translate(2px,2px);box-shadow:none}
+.f-pinbtns i{font-size:24px}
+.f-pinbtns .f-yellow,.f-pin.text{background:var(--ferd-note)}
+.f-pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f-pin{border:2px solid var(--ferd-ink);background:var(--ferd-surface);min-width:0;display:flex;flex-direction:column}
+.f-pin.audio{grid-column:1/-1}
+.f-pin audio,#pin-body audio{width:100%;display:block;margin-bottom:8px}
+.f-pin audio{padding:8px 8px 0;margin:0}
+.f-pinpic{display:block;width:100%;aspect-ratio:1;border:0;border-bottom:2px solid var(--ferd-ink);background:var(--bg3);padding:0;cursor:pointer}
+.f-pinpic img{width:100%;height:100%;object-fit:cover;display:block}
+.f-pin figcaption{padding:8px 10px 2px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.f-pin small{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:11px}
+.f-pin small button{width:40px;height:40px;margin-right:-8px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer}
+img.scene{object-fit:cover}
+.f-preview{display:block;width:100%;max-height:50vh;object-fit:contain;border:2px solid var(--ferd-ink);background:var(--bg3);margin-bottom:14px}
+.f-rec.btn{width:100%;min-height:56px;justify-content:center;font-size:17px;margin-bottom:10px}
+.f-rec.on{background:var(--ferd-ink);color:var(--ferd-accent)}
+
+/* Detalj: flytta resan mellan faserna */
+.detail-hero .back-btn{display:flex;width:max-content;min-height:40px}
+.detail-bigname{text-transform:uppercase;overflow-wrap:anywhere;font-size:clamp(38px,14vw,58px)}
+.detail-why{font-size:15px;line-height:1.4;margin-bottom:14px}
+.detail-why:empty{display:none}
+.phase-move{display:flex;border:2px solid var(--ferd-ink);margin-bottom:16px;background:var(--ferd-surface)}
+.phase-move button{flex:1;min-height:44px;border:0;background:none;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12px;cursor:pointer}
+.phase-move button+button{border-left:2px solid var(--ferd-ink)}
+.phase-move .on{background:var(--ferd-accent)}
+
+/* Hem */
+button.topbar-wordmark{border:0;cursor:pointer}
+.topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}
+.f-more{min-height:44px;margin:-8px 0;background:none;border:0;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12.5px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.phase-view .f-data{margin-top:28px;min-height:44px}
+/* Formuläret visar bara fälten för sin fas */
+#modal-trip[data-phase=dream] .only-plan,#modal-trip[data-phase=plan] .only-dream{display:none}
+
+.bottom-nav{padding:8px 26px max(16px,env(safe-area-inset-bottom)) 20px}
+.bn-item{border-right-width:2px;min-height:60px;justify-content:center}
+.bn-label{font-family:var(--font-mono);font-size:12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+
 
 /* ---------- Rörelse ---------- */
 @keyframes ferdInR{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
@@ -181,5 +260,5 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .ferd-enter-push{animation:ferdInR 360ms var(--ferd-ease) both}
 @media (prefers-reduced-motion:reduce){
   .ferd-enter-r,.ferd-enter-l,.ferd-enter-push,.modal-overlay.open .modal-box{animation:none}
-  .btn:active,.trip-row:active{transform:none}
+  .btn:active,.f-row:active,.f-card:active{transform:none}
 }
