@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=11">
+<link rel="stylesheet" href="ferd.css?v=12">
 </head>
 <body>
 <div class="app">
@@ -331,7 +331,9 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <!-- MODAL: Din data -->
 <div class="modal-overlay" id="modal-data" onclick="overlayClose(event,'data')">
   <div class="modal-box">
-    <div class="modal-title">Din data</div>
+    <div class="modal-title">Konto och data</div>
+    <section id="account" class="account" aria-label="Konto"></section>
+    <h3 class="data-h">Din data</h3>
     <p class="data-text">Resor, bilder och ljud sparas bara på den här enheten. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den.</p>
     <div class="data-status" id="data-status"></div>
     <div class="data-actions">
@@ -553,7 +555,7 @@ function renderHome(){
       const all=byPhase(p),l=all.filter(t=>t!==hero);if(!l.length)return'';
       return`<div class="f-sec"><h2>${PHASE_LABEL[p]}</h2><button class="f-more" onclick="showView('${p}')">${all.length>1?`Visa alla ${all.length}`:'Öppna'}</button></div>`+l.slice(0,2).map(t=>row(t,p==='now'&&isOver(t)?'Slut · flytta till Minnen':line(t))).join('');
     }).join('')
-    +`<button class="btn f-data" onclick="openModal('data')"><i class="ti ti-database"></i> Din data och backup</button>`;
+    +`<button class="btn f-data" onclick="openModal('data')"><i class="ti ti-database"></i> Konto, data och backup</button>`;
 }
 
 // ── 01 Dröm ──────────────────────────────────────────────────────────
@@ -1287,7 +1289,7 @@ function markPast(){setPhase('past');showDTab('reflect',document.querySelectorAl
 
 function openModal(id){
   document.getElementById('modal-'+id).classList.add('open');
-  if(id==='data')renderDataStatus();
+  if(id==='data'){accMsg='';renderAccount();renderDataStatus();}
 }
 function closeModal(id){if(id==='pin')dropPin();document.getElementById('modal-'+id).classList.remove('open');}
 function overlayClose(e,id){if(e.target===document.getElementById('modal-'+id))closeModal(id);}
@@ -1504,6 +1506,82 @@ async function askPersist(){
     return(await navigator.storage.persist())?'yes':'no';
   }catch(e){return'unsupported';}
 }
+// ── Konto: logga in med en kod i mejlen ──────────────────────────────
+// Nyckeln är öppen med flit. Det är reglerna i databasen som skyddar resorna.
+const SB_URL='https://ggydrfxoqwbytpdelegq.supabase.co',SB_KEY='sb_publishable_Ta1znFJH9oimXVQymCHiFA_c5Hb4UDb';
+let accMsg='',accBusy=false,refreshing=null;
+const session=()=>ls.get('ferd-auth');
+const loginStep=()=>{const l=ls.get('ferd-login');return l&&Date.now()-l.at<36e5?l:null;};
+async function sb(path,{method='POST',body,token,headers={}}={}){
+  let res;
+  try{res=await fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},body:body?JSON.stringify(body):undefined});}
+  catch(e){throw Object.assign(new Error('offline'),{offline:true});}
+  const text=await res.text();let d=null;try{d=text?JSON.parse(text):null;}catch(e){}
+  if(!res.ok)throw Object.assign(new Error(d?.msg||d?.message||'fel'),{status:res.status,code:d?.error_code||d?.code});
+  return d;
+}
+function keepSession(d,name){
+  const old=session();
+  ls.set('ferd-auth',{access:d.access_token,refresh:d.refresh_token,exp:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),id:d.user?.id||old?.id,email:d.user?.email||old?.email,name:name||old?.name||d.user?.user_metadata?.name||''});
+}
+// Ger en giltig nyckel, eller null om man är utloggad. Utan nät behålls inloggningen.
+async function accessToken(){
+  const a=session();if(!a)return null;
+  if(a.exp-60>Date.now()/1000)return a.access;
+  refreshing??=sb('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:a.refresh}})
+    .then(d=>{keepSession(d);return d.access_token;})
+    .catch(e=>{if([400,401,403].includes(e.status)){ls.del('ferd-auth');return null;}throw e;})
+    .finally(()=>{refreshing=null;});
+  return refreshing;
+}
+function accError(e){
+  if(e.offline)return'Det finns inget nät just nu. Försök igen när du är uppkopplad.';
+  if(e.status===429)return'Det har skickats för många koder. Vänta en minut och försök igen.';
+  if(e.code==='otp_expired'||(e.status===403&&loginStep()))return'Koden stämmer inte eller har gått ut. Kolla siffrorna eller skicka en ny.';
+  if(/email_address_invalid|validation_failed/.test(e.code||''))return'Mejladressen ser inte rätt ut.';
+  return'Det gick inte just nu. Försök igen om en stund.';
+}
+function renderAccount(){
+  const a=session(),l=loginStep(),el=document.getElementById('account'),msg=`<p class="acc-msg" role="status">${esc(accMsg)}</p>`,dis=accBusy?'disabled':'';
+  if(a)el.innerHTML=`<h3 class="data-h">Inloggad som ${esc(a.name||a.email)}</h3><p class="data-text">${esc(a.email)}<br>Delade resor är inte igång än. Dina resor ligger bara på den här enheten.</p><button class="btn btn-sm" onclick="logout()" ${dis}>Logga ut</button>${msg}`;
+  else if(l)el.innerHTML=`<h3 class="data-h">Skriv koden</h3><p class="data-text">Vi skickade den till ${esc(l.email)}. Titta i skräpposten om den inte syns.</p>
+    <form onsubmit="verifyCode();return false"><label class="form-label" for="acc-code">Kod</label><input class="form-input acc-code" id="acc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form>${msg}
+    <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAccount()">Byt mejladress</button></div>`;
+  else el.innerHTML=`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
+    <form onsubmit="sendCode();return false"><label class="form-label" for="acc-name">Ditt namn</label><input class="form-input" id="acc-name" autocomplete="given-name" maxlength="80" required><label class="form-label" for="acc-email">Din mejl</label><input class="form-input" id="acc-email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}`;
+}
+async function accRun(fn){
+  if(accBusy)return;
+  accBusy=true;accMsg='';document.querySelectorAll('#account button').forEach(b=>b.disabled=true);
+  try{await fn();}catch(e){accMsg=accError(e);}
+  accBusy=false;
+}
+async function sendCode(again){
+  const l=loginStep(),name=again?l?.name:document.getElementById('acc-name').value.trim(),email=again?l?.email:document.getElementById('acc-email').value.trim().toLowerCase();
+  if(!name||!email)return;
+  await accRun(async()=>{await sb('/auth/v1/otp',{body:{email,create_user:true,data:{name}}});ls.set('ferd-login',{email,name,at:Date.now()});if(again)accMsg='En ny kod är på väg.';});
+  renderAccount();
+  if(loginStep())document.getElementById('acc-code').focus();
+  else{document.getElementById('acc-name').value=name;document.getElementById('acc-email').value=email;}
+}
+async function verifyCode(){
+  const l=loginStep(),code=document.getElementById('acc-code').value.replace(/\D/g,'');
+  if(!l)return renderAccount();
+  if(code.length<6){accMsg='Koden är minst sex siffror.';renderAccount();document.getElementById('acc-code').value=code;document.getElementById('acc-code').focus();return;}
+  await accRun(async()=>{
+    const d=await sb('/auth/v1/verify',{body:{email:l.email,token:code,type:'email'}});
+    keepSession(d,l.name);ls.del('ferd-login');
+    // Namnet som sällskapet ser. Går det inte nu görs det vid nästa inloggning.
+    try{await sb('/rest/v1/profiles?on_conflict=id',{token:d.access_token,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:d.user.id,name:l.name}});}catch(e){console.error('Namnet sparades inte',e);}
+  });
+  renderAccount();
+  if(!session())document.getElementById('acc-code')?.focus();
+}
+async function logout(){
+  await accRun(async()=>{const a=session();ls.del('ferd-auth');if(a)sb('/auth/v1/logout?scope=local',{token:a.access}).catch(()=>{});accMsg='Du är utloggad. Resorna finns kvar på den här enheten.';});
+  renderAccount();
+}
+
 function renderDataStatus(){
   const p={yes:'Skyddad – webbläsaren rensar inte datan automatiskt.',no:'Inte skyddad – lägg Ferð på hemskärmen och exportera backup ibland.',unsupported:'Webbläsaren kan inte skydda datan – exportera backup ibland.',unknown:'Kollar skydd…'}[persistState];
   const when=lastSaved?new Date(lastSaved).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'–';

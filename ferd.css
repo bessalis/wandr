@@ -327,6 +327,14 @@ a.btn{text-decoration:none}
 .cl-mine{margin:10px 0;font-size:14px;line-height:1.45}.cl-mine:empty{display:none}
 .cl-editing select{margin-bottom:10px}
 
+/* Konto */
+.account{border:3px solid var(--ferd-ink);background:var(--ferd-surface);padding:14px;margin-bottom:22px}
+.account form{display:grid;gap:8px;margin-top:10px}.account form .btn{justify-self:start;margin-top:6px}
+.data-h{margin:0 0 6px;font-family:var(--font-ui);font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.account .data-text{overflow-wrap:anywhere}
+.acc-code{font-family:var(--font-ui);font-size:26px;font-weight:700;letter-spacing:.2em}
+.acc-msg{margin:10px 0 0;font-weight:700;font-size:14px}.acc-msg:empty{display:none}
+
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}
 .topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}
