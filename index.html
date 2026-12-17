@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=12">
+<link rel="stylesheet" href="ferd.css?v=13">
 </head>
 <body>
 <div class="app">
@@ -185,6 +185,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
         <div class="detail-eyebrow" id="d-eyebrow"></div>
         <div class="detail-bigname" id="d-bigname"></div>
         <div class="detail-submeta" id="d-submeta"></div>
+        <div class="d-party" id="d-party"></div>
+        <p class="d-sync" id="d-sync" role="status"></p>
         <p class="detail-why" id="d-why"></p>
         <div id="d-phase"></div>
       </div>
@@ -334,7 +336,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <div class="modal-title">Konto och data</div>
     <section id="account" class="account" aria-label="Konto"></section>
     <h3 class="data-h">Din data</h3>
-    <p class="data-text">Resor, bilder och ljud sparas bara på den här enheten. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den.</p>
+    <p class="data-text">Dina resor, bilder och ljud sparas på den här enheten. Resor du delar sparas också i en databas i Stockholm, så att sällskapet ser dem, men inte packlistan, Fäst eller Reflektera. Exportera en backup då och då, och när du vill flytta till en annan enhet. Vädret hämtas från Open-Meteo, som får veta ortens namn och koordinater, och din ungefärliga plats om du har slagit på den.</p>
     <div class="data-status" id="data-status"></div>
     <div class="data-actions">
       <button class="btn btn-acid" onclick="exportData()"><i class="ti ti-download"></i> Exportera backup</button>
@@ -342,6 +344,24 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     </div>
     <div class="data-test"><h3>Testläge</h3><p class="data-text">Provar Nu och Plan på en kopia av Umeåresan, med en klocka du själv ställer. Dina riktiga resor ändras inte.</p><button class="btn" onclick="startTest()"><i class="ti ti-clock"></i> Testa med Umeå</button></div>
     <div class="modal-footer"><button class="btn" onclick="closeModal('data')">Stäng</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Resesällskap -->
+<div class="modal-overlay" id="modal-party" onclick="overlayClose(event,'party')">
+  <div class="modal-box">
+    <div class="modal-title">Resesällskap</div>
+    <div id="party-box"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('party')">Stäng</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Inbjudan -->
+<div class="modal-overlay" id="modal-join" onclick="overlayClose(event,'join')">
+  <div class="modal-box">
+    <div class="modal-title" id="join-title">Inbjudan</div>
+    <div id="join-box"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('join')">Stäng</button></div>
   </div>
 </div>
 
@@ -549,7 +569,7 @@ function renderHome(){
   const d=next?dayDiff(today,next.from):0;
   const lead=now?`Du är i ${esc(place(now))} just nu.`:next?`${esc(place(next))} ${d===0?'i dag':d===1?'i morgon':`om ${d} dagar`}.`:'Vart vill du härnäst?';
   const line=t=>t.from||t.to?tripWhen(t,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
-  document.getElementById('view-home').innerHTML=head('MINA RESOR','Hem',lead)
+  document.getElementById('view-home').innerHTML=head('MINA RESOR','Hem',lead)+partyHome()
     +(hero?card(hero,{tag:hero===now?'Pågår nu':hero===next?(d?`Om ${d} ${d===1?'dag':'dagar'}`:'I dag'):PHASE_LABEL[hero.phase],sub:line(hero)})+soonBox()+weatherBox(hero):cta('Spara en drömresa','dream'))
     +['now','plan','dream','past'].map(p=>{
       const all=byPhase(p),l=all.filter(t=>t!==hero);if(!l.length)return'';
@@ -571,8 +591,8 @@ function renderDream(){
 }
 function removeDream(id){
   const t=S.trips.find(x=>x.id===id),n=t.events.length;
-  if(!confirm(`Ta bort ${place(t)} från önskelistan?${n?` ${n} sparade saker försvinner också.`:''}`))return;
-  S.trips=S.trips.filter(x=>x.id!==id);save();gcMedia();renderDream();
+  if(!confirm(`Ta bort ${place(t)} från önskelistan?${n?` ${n} sparade saker försvinner också.`:''}${dropText(t)}`))return;
+  dropShared(t);S.trips=S.trips.filter(x=>x.id!==id);save();gcMedia();renderDream();
 }
 
 // ── 02 Plan ──────────────────────────────────────────────────────────
@@ -581,7 +601,7 @@ function renderPlan(){
   let body=emptyBox('Inget planeras just nu','Öppna en drömresa och flytta den till Plan, eller börja på en ny.');
   if(t){
     const days=t.from&&t.to?dayDiff(t.from,t.to)+1:0;
-    body=card(t,{tag:days?`${days} dagar · ${MOODS[moodKey(t)].label}`:MOODS[moodKey(t)].label,sub:`${tripWhen(t,fmt)} · ${t.people.join(', ')}`})+dayList(t)+todoBox(t)
+    body=card(t,{tag:days?`${days} dagar · ${MOODS[moodKey(t)].label}`:MOODS[moodKey(t)].label,sub:`${tripWhen(t,fmt)} · ${folk(t).join(', ')}`})+dayList(t)+todoBox(t)
       +(rest.length?secHead('Fler planer')+rest.map(x=>row(x,tripWhen(x,fmt))).join(''):'');
   }
   document.getElementById('view-plan').innerHTML=head('02 / PLANEN','Plan','Resorna som håller på att bli av.')+cta('Planera en resa','plan')+secHead('Näst på tur',list.length?`${list.length} ${list.length===1?'resa':'resor'}`:'')+body;
@@ -594,7 +614,7 @@ function dayList(t){
 }
 function todoBox(t){
   const all=clRows(t,'book').filter(x=>!x.done);if(!all.length)return'';
-  return`<section class="f-box"><h3>Boka och fixa</h3>${all.slice(0,4).map(x=>`<label class="f-todo"><input type="checkbox" onchange="toggleRow(${t.id},${x.id},${!!x.ev})"><span>${esc(x.text)}${dueText(x)?`<small>${dueText(x)}</small>`:''}</span></label>`).join('')}<button class="f-more" onclick="openChecklist(${t.id})">Hela checklistan</button></section>`;
+  return`<section class="f-box"><h3>Boka och fixa</h3>${all.slice(0,4).map(x=>`<label class="f-todo"><input type="checkbox" onchange="toggleRow(${t.id},${x.id},${!!x.ev})"><span>${esc(x.text)}${dueText(x)?`<small>${dueText(x)}</small>`:''}${memberName(t,x.who)?`<small>${esc(memberName(t,x.who))}</small>`:''}</span></label>`).join('')}<button class="f-more" onclick="openChecklist(${t.id})">Hela checklistan</button></section>`;
 }
 function openChecklist(id){openTrip(id);showDTab('checklist',document.querySelectorAll('.dtab')[1]);}
 // Hem: det som ska göras inom två veckor
@@ -614,7 +634,7 @@ function renderNow(){
   const tag=over?'Resan är slut':!total?'Pågår':day<1?`Om ${1-day} ${day===0?'dag':'dagar'}`:`Dag ${day} av ${total}`;
   const when=e=>e.date===now.date?e.time||'I dag':`${fmt(e.date)} ${e.time}`;
   const today=pins(t).filter(p=>p.date===now.date);
-  el.innerHTML=head('03 / PÅ RESANDE FOT','Nu',over?`Hemma från ${esc(place(t))}.`:`${esc(place(t))} med ${esc(t.people.join(' och '))}.`)
+  el.innerHTML=head('03 / PÅ RESANDE FOT','Nu',over?`Hemma från ${esc(place(t))}.`:`${esc(place(t))}${folk(t,true).length?` med ${esc(andList(folk(t,true)))}`:''}.`)
     +card(t,{tag,sub:tripWhen(t,fmt)})
     +(over?`<section class="f-box f-next"><h2>Välkommen hem</h2><p>Flytta resan till Minnen och skriv ner hur det var.</p><div class="f-actions"><button class="btn btn-acid" onclick="finishTrip(${t.id})">Flytta till Minnen</button></div></section>`
       :next?`<section class="f-box f-next"><div class="f-nexttop"><h3>Härnäst</h3><span class="f-time">${when(next)}</span></div>
@@ -848,7 +868,10 @@ function renderDetailHead(){
   const t=S.currentTrip;
   document.getElementById('d-eyebrow').textContent=[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ').toUpperCase();
   document.getElementById('d-bigname').textContent=place(t);
-  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${esc(tripWhen(t,fmtFull))}</span><span><i class="ti ti-users"></i> ${esc(t.people.join(', '))}</span>`;
+  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${esc(tripWhen(t,fmtFull))}</span><span><i class="ti ti-users"></i> ${esc(folk(t).join(', '))}</span>`;
+  const w=waitingFor(t).length;
+  document.getElementById('d-party').innerHTML=t.test?'':`<button class="btn btn-sm" onclick="openParty()"><i class="ti ti-user-plus" aria-hidden="true"></i> ${t.shared?'Resesällskap':'Bjud in'}${w?`<span class="p-count">${w} vill vara med</span>`:''}</button>`;
+  showSyncState();
   document.getElementById('d-why').textContent=t.why||'';
   // Fasen är inget menyval: en knapp framåt, och en diskret väg tillbaka längst ner
   const next=t.phase==='plan'&&!t.from?['Sätt datum','openDecide()']:PHASE_NEXT[t.phase],prev=PHASES[PHASES.indexOf(t.phase)-1];
@@ -1030,7 +1053,7 @@ function renderItinerary(){
   el.innerHTML=Object.keys(byDate).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)).map(date=>{
     // Idéer: det som bara går vissa dagar först, sedan det nyaste
     const pri=e=>{const f=dayFit(t,e);return f?f.ok?f.n:90:80;};
-    const evs=date?byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')):byDate[date].sort((a,b)=>pri(a)-pri(b)||b.id-a.id);
+    const evs=date?byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')):byDate[date].sort((a,b)=>heartsOf(t,b.id)-heartsOf(t,a.id)||pri(a)-pri(b)||b.id-a.id);
     const dayRows=evs.map((e,i)=>{
       const status=t.phase==='now'&&e.date?getEventStatus(e,simNow):'future';
       const isNext=nextEv&&e.id===nextEv.id;
@@ -1052,7 +1075,7 @@ function renderItinerary(){
             ${e.note?`<div class="ev-note">${esc(e.note)}</div>`:''}
             ${linkHtml}
           </div>
-          ${!e.date&&t.phase==='plan'?dayPicker(t,e):''}
+          ${heartBtn(t,e)}${!e.date&&t.phase==='plan'?dayPicker(t,e):''}
           <button class="ev-edit" onclick="openEvent(${e.id})" aria-label="Ändra ${esc(e.name)}"><i class="ti ti-pencil"></i></button>
         </div>
       </div>`;
@@ -1092,7 +1115,7 @@ function dueText(x){
 function clRows(t,cat){
   const own=t.list.filter(x=>x.cat===cat).map(x=>({...x,date:dueDate(x.due,t.from)}));
   if(cat!=='book')return own;
-  const ev=t.events.filter(e=>e.book&&!(e.book==='done'&&!e.bookBy)).map(e=>({id:e.id,ev:true,cat,text:(/^boka /i.test(e.name)?'':'Boka ')+e.name.split(' — ')[0],done:e.book==='done',due:e.bookBy,date:dueDate(e.bookBy,e.date||t.from)}));
+  const ev=t.events.filter(e=>e.book&&!(e.book==='done'&&!e.bookBy)).map(e=>({id:e.id,ev:true,cat,text:(/^boka /i.test(e.name)?'':'Boka ')+e.name.split(' — ')[0],done:e.book==='done',due:e.bookBy,who:e.who,date:dueDate(e.bookBy,e.date||t.from)}));
   const key=x=>x.date||(x.due?'8'+String(999-x.due.slice(2)).padStart(3,'0'):'9');
   return[...own,...ev].sort((a,b)=>!!a.done-!!b.done||key(a).localeCompare(key(b)));
 }
@@ -1210,7 +1233,7 @@ function clRow(x,t){
   return`<div class="cl-item ${x.done?'done':''}">
     <input type="checkbox" id="ci-${x.id}" ${x.done?'checked':''} onchange="toggleRow(${t.id},${x.id},${!!x.ev})">
     <div class="cl-txt"><label for="ci-${x.id}">${esc(x.text)}</label>${due?`<span class="cl-due ${n<=7?'soon':''}">${due}</span>`:''}${h&&!x.done?`<details class="cl-help"><summary>${h[0]}</summary><p>${h[1]}</p></details>`:''}</div>
-    <button class="ev-edit" onclick="${x.ev?`openEvent(${x.id})`:`editCheck(${x.id})`}" aria-label="Ändra ${esc(x.text)}"><i class="ti ti-pencil"></i></button>
+    ${whoPicker(t,x)}<button class="ev-edit" onclick="${x.ev?`openEvent(${x.id})`:`editCheck(${x.id})`}" aria-label="Ändra ${esc(x.text)}"><i class="ti ti-pencil"></i></button>
   </div>`;
 }
 function renderChecklist(){
@@ -1246,7 +1269,7 @@ function saveCheck(){
 }
 function removeCheck(){const t=S.currentTrip,x=t.list.find(x=>x.id===clEdit);clMsg='';if(x?.cat==='pack'){forget(t,x.text,!isMine(x));if(!t.test)clMsg=`${x.text} är borttagen och föreslås inte nästa gång. Ångrar du dig skriver du in den igen.`;}t.list=t.list.filter(x=>x.id!==clEdit);clEdit=null;save();renderChecklist();}
 function toggleRow(tid,id,ev){
-  const t=S.trips.find(x=>x.id===tid),x=(ev?t.events:t.list).find(x=>x.id===id);
+  const t=S.trips.find(x=>x.id===tid),x=(ev?t?.events:t?.list)?.find(x=>x.id===id);if(!x)return;
   if(!ev)x.done=!x.done;
   else if(x.book==='done'){x.book='todo';x.fixed=false;x.bookBy??='';}
   else if(x.date){x.book='done';x.fixed=true;}
@@ -1289,7 +1312,7 @@ function markPast(){setPhase('past');showDTab('reflect',document.querySelectorAl
 
 function openModal(id){
   document.getElementById('modal-'+id).classList.add('open');
-  if(id==='data'){accMsg='';renderAccount();renderDataStatus();}
+  if(id==='data'){setAuth('account');renderAccount();renderDataStatus();}
 }
 function closeModal(id){if(id==='pin')dropPin();document.getElementById('modal-'+id).classList.remove('open');}
 function overlayClose(e,id){if(e.target===document.getElementById('modal-'+id))closeModal(id);}
@@ -1335,8 +1358,8 @@ function saveTrip(){
 }
 function deleteTrip(){
   const t=S.editTrip,n=t.events.length+pins(t).length;
-  if(!confirm(`Ta bort ${place(t)}?${n?` ${n} sparade saker försvinner också.`:''} Det går inte att ångra.`))return;
-  S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('trip');showView(S.back&&S.back!=='detail'?S.back:'home');
+  if(!confirm(`Ta bort ${place(t)}?${n?` ${n} sparade saker försvinner också.`:''}${dropText(t)} Det går inte att ångra.`))return;
+  dropShared(t);  S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('trip');showView(S.back&&S.back!=='detail'?S.back:'home');
 }
 
 const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note','until','winFrom','winTo','tip'];
@@ -1393,7 +1416,7 @@ function startTest(){
   if(!S.trips.some(t=>t.test)){
     const src=S.trips.find(t=>t.id===10&&/^Umeå/.test(t.dest))||SEED.find(t=>t.id===10);
     const c=JSON.parse(JSON.stringify(src));
-    c.events.forEach(e=>delete e.done);c.list.forEach(x=>x.done=false);
+    delete c.shared;delete c.shareId;c.events.forEach(e=>delete e.done);c.list.forEach(x=>x.done=false);
     S.trips.unshift({...c,id:Date.now(),test:true,phase:'now',started:true,note:'bara ett test',pins:[],reflection:'',rating:0});
     save();
   }
@@ -1441,7 +1464,7 @@ async function idbSet(k,v){
   return new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});
 }
 // Bara resor och önskningar sparas – filter, öppen resa m.m. är UI-tillstånd
-function snapshot(){return{version:DATA_VERSION,savedAt:new Date().toISOString(),trips:S.trips,wishes:S.wishes,packBase:S.packBase||null,packMem:S.packMem||{}};}
+function snapshot(){return{version:DATA_VERSION,savedAt:new Date().toISOString(),trips:S.trips,wishes:S.wishes,packBase:S.packBase||null,packMem:S.packMem||{},gone:S.gone||[]};}
 // Kontrollerar formatet och uppgraderar äldre versioner (när det finns några)
 function migrate(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.trips)||!Array.isArray(d.wishes))return null;
@@ -1485,7 +1508,8 @@ function migrate(d){
   }
   return d;
 }
-function save(){
+function save(quiet){
+  if(!quiet&&session()&&anyShared())queueSync();
   const snap=JSON.parse(JSON.stringify(snapshot()));
   idbSet(DATA_KEY,snap).then(()=>{lastSaved=snap.savedAt;}).catch(e=>{console.error('Kunde inte spara',e);alert('Ferð kunde inte spara. Exportera en backup under Din data.');});
 }
@@ -1495,7 +1519,7 @@ async function load(){
     const old=raw&&(raw.version||1)<DATA_VERSION;
     if(old)await idbSet('state-v'+(raw.version||1),JSON.parse(JSON.stringify(raw))); // orörd kopia före uppgradering
     const d=migrate(raw)||migrate({version:1,trips:S.trips,wishes:S.wishes}); // första starten: exempeldatan
-    S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};lastSaved=d.savedAt||null;
+    S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.gone=d.gone||[];lastSaved=d.savedAt||null;
     if(old||!raw)save();
   }catch(e){console.error('Kunde inte läsa sparad data',e);}
 }
@@ -1541,46 +1565,357 @@ function accError(e){
   if(/email_address_invalid|validation_failed/.test(e.code||''))return'Mejladressen ser inte rätt ut.';
   return'Det gick inte just nu. Försök igen om en stund.';
 }
+let authAt='account'; // var inloggningen visas just nu
+const renderAuth=()=>({account:renderAccount,join:renderJoin,party:renderParty})[authAt]();
+function loginForm(){
+  const l=loginStep(),msg=`<p class="acc-msg" role="status">${esc(accMsg)}</p>`,dis=accBusy?'disabled':'';
+  if(l)return`<h3 class="data-h">Skriv koden</h3><p class="data-text">Vi skickade den till ${esc(l.email)}. Titta i skräpposten om den inte syns.</p>
+    <form onsubmit="verifyCode();return false"><label class="form-label" for="login-code">Kod</label><input class="form-input acc-code" id="login-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form>${msg}
+    <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAuth()">Byt mejladress</button></div>`;
+  return`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
+    <form onsubmit="sendCode();return false"><label class="form-label" for="firstname">Ditt förnamn</label><input class="form-input" id="firstname" name="firstname" autocomplete="given-name" autocapitalize="words" maxlength="80" required><label class="form-label" for="email">Din mejl</label><input class="form-input" id="email" name="email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}`;
+}
 function renderAccount(){
-  const a=session(),l=loginStep(),el=document.getElementById('account'),msg=`<p class="acc-msg" role="status">${esc(accMsg)}</p>`,dis=accBusy?'disabled':'';
-  if(a)el.innerHTML=`<h3 class="data-h">Inloggad som ${esc(a.name||a.email)}</h3><p class="data-text">${esc(a.email)}<br>Delade resor är inte igång än. Dina resor ligger bara på den här enheten.</p><button class="btn btn-sm" onclick="logout()" ${dis}>Logga ut</button>${msg}`;
-  else if(l)el.innerHTML=`<h3 class="data-h">Skriv koden</h3><p class="data-text">Vi skickade den till ${esc(l.email)}. Titta i skräpposten om den inte syns.</p>
-    <form onsubmit="verifyCode();return false"><label class="form-label" for="acc-code">Kod</label><input class="form-input acc-code" id="acc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><button class="btn btn-acid" ${dis}>Logga in</button></form>${msg}
-    <div class="cl-more"><button class="f-more" onclick="sendCode(true)" ${dis}>Skicka en ny kod</button><button class="f-more" onclick="ls.del('ferd-login');accMsg='';renderAccount()">Byt mejladress</button></div>`;
-  else el.innerHTML=`<h3 class="data-h">Logga in</h3><p class="data-text">Behövs bara för att resa ihop med andra. Du får en kod på mejlen, inget lösenord.</p>
-    <form onsubmit="sendCode();return false"><label class="form-label" for="acc-name">Ditt namn</label><input class="form-input" id="acc-name" autocomplete="given-name" maxlength="80" required><label class="form-label" for="acc-email">Din mejl</label><input class="form-input" id="acc-email" type="email" autocomplete="email" required><button class="btn btn-acid" ${dis}>Skicka en kod</button></form>${msg}`;
+  const a=session();
+  document.getElementById('account').innerHTML=a?`<h3 class="data-h">Inloggad som ${esc(a.name||a.email)}</h3><p class="data-text">${esc(a.email)}<br>Öppna en resa och tryck på Bjud in för att dela den.</p><button class="btn btn-sm" onclick="logout()" ${accBusy?'disabled':''}>Logga ut</button><p class="acc-msg" role="status">${esc(accMsg)}</p>`:loginForm();
 }
 async function accRun(fn){
   if(accBusy)return;
-  accBusy=true;accMsg='';document.querySelectorAll('#account button').forEach(b=>b.disabled=true);
+  accBusy=true;accMsg='';document.querySelectorAll('.account button').forEach(b=>b.disabled=true);
   try{await fn();}catch(e){accMsg=accError(e);}
   accBusy=false;
 }
 async function sendCode(again){
-  const l=loginStep(),name=again?l?.name:document.getElementById('acc-name').value.trim(),email=again?l?.email:document.getElementById('acc-email').value.trim().toLowerCase();
+  const l=loginStep(),name=again?l?.name:document.getElementById('firstname').value.trim(),email=again?l?.email:document.getElementById('email').value.trim().toLowerCase();
   if(!name||!email)return;
   await accRun(async()=>{await sb('/auth/v1/otp',{body:{email,create_user:true,data:{name}}});ls.set('ferd-login',{email,name,at:Date.now()});if(again)accMsg='En ny kod är på väg.';});
-  renderAccount();
-  if(loginStep())document.getElementById('acc-code').focus();
-  else{document.getElementById('acc-name').value=name;document.getElementById('acc-email').value=email;}
+  renderAuth();
+  if(loginStep())document.getElementById('login-code').focus();
+  else{document.getElementById('firstname').value=name;document.getElementById('email').value=email;}
 }
 async function verifyCode(){
-  const l=loginStep(),code=document.getElementById('acc-code').value.replace(/\D/g,'');
-  if(!l)return renderAccount();
-  if(code.length<6){accMsg='Koden är minst sex siffror.';renderAccount();document.getElementById('acc-code').value=code;document.getElementById('acc-code').focus();return;}
+  const l=loginStep(),code=document.getElementById('login-code').value.replace(/\D/g,'');
+  if(!l)return renderAuth();
+  if(code.length<6){accMsg='Koden är minst sex siffror.';renderAuth();document.getElementById('login-code').value=code;document.getElementById('login-code').focus();return;}
   await accRun(async()=>{
     const d=await sb('/auth/v1/verify',{body:{email:l.email,token:code,type:'email'}});
     keepSession(d,l.name);ls.del('ferd-login');
     // Namnet som sällskapet ser. Går det inte nu görs det vid nästa inloggning.
     try{await sb('/rest/v1/profiles?on_conflict=id',{token:d.access_token,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:d.user.id,name:l.name}});}catch(e){console.error('Namnet sparades inte',e);}
   });
-  renderAccount();
-  if(!session())document.getElementById('acc-code')?.focus();
+  renderAuth();
+  if(session()){if(authAt==='join')joinTrip();else syncNow();}
+  if(!session())document.getElementById('login-code')?.focus();
 }
 async function logout(){
   await accRun(async()=>{const a=session();ls.del('ferd-auth');if(a)sb('/auth/v1/logout?scope=local',{token:a.access}).catch(()=>{});accMsg='Du är utloggad. Resorna finns kvar på den här enheten.';});
-  renderAccount();
+  renderAuth();
 }
+
+// ── Resa ihop ─────────────────────────────────────────────────────────
+// Telefonen är originalet. t.shared.base är det servern senast hade: skiljer sig
+// resan från det är ändringen min och ska skickas, annars gäller serverns version.
+const isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x),isTime=x=>/^\d\d:\d\d$/.test(x),isUid=x=>/^[0-9a-f-]{36}$/.test(x),isDue=x=>/^d:\d{1,3}$/.test(x)||isDay(x);
+const txt=(v,n=4000)=>v==null||typeof v==='object'?'':String(v).slice(0,n),okIf=(v,f)=>f(txt(v))?txt(v):'';
+const tidy=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>Array.isArray(v)?v.length:v));
+const canon=v=>Array.isArray(v)?`[${v.map(canon)}]`:v&&typeof v==='object'?`{${Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k]))}}`:JSON.stringify(v??null);
+const same=(a,b)=>canon(a)===canon(b);
+// Bara det här delas, och det tvättas åt båda håll. Andra kan ha skrivit det.
+const SHARE={
+  trip:t=>tidy({dest:txt(t.dest,200),why:txt(t.why),note:txt(t.note),from:okIf(t.from,isDay),to:okIf(t.to,isDay),about:txt(t.about,100),days:txt(t.days,10),phase:PHASES.includes(t.phase)?t.phase:'dream',started:!!t.started,mood:MOODS[t.mood]?t.mood:'',people:(Array.isArray(t.people)?t.people:[]).map(x=>txt(x,80)).filter(x=>x&&x!=='Jag')}),
+  event:e=>tidy({...Object.fromEntries(EV_FIELDS.map(k=>[k,txt(e[k])])),type:TYPE_LABEL[e.type]?e.type:'activity',date:okIf(e.date,isDay),time:okIf(e.time,isTime),open:okIf(e.open,isTime),close:okIf(e.close,isTime),until:okIf(e.until,isDay),winFrom:okIf(e.winFrom,isDay),winTo:okIf(e.winTo,isDay),checked:okIf(e.checked,isDay),
+    link:okIf(e.link,x=>/^https?:\/\//i.test(x)),fixed:!!e.fixed,done:!!e.done,book:['todo','done'].includes(e.book)?e.book:'',bookBy:okIf(e.bookBy,isDue),days:(Array.isArray(e.days)?e.days:[]).filter(d=>WEEK.includes(d)),who:okIf(e.who,isUid)}),
+  check:x=>tidy({text:txt(x.text,500),done:!!x.done,due:okIf(x.due,isDue),help:HELP[x.help]?x.help:'',who:okIf(x.who,isUid)})
+};
+const shareRow=(kind,o)=>SHARE[kind==='event'?'event':'check'](o);
+const EMPTY={people:[],days:[],fixed:false,done:false,started:false};
+function setFields(o,p,kind){
+  const keys=kind==='trip'?['dest','why','note','from','to','about','days','phase','started','mood','people']:kind==='event'?[...EV_FIELDS,'type','checked','fixed','done','book','bookBy','days','who']:['text','done','due','help','who'];
+  keys.forEach(k=>{if(p[k]!==undefined)o[k]=Array.isArray(p[k])?[...p[k]]:p[k];else if(o[k]!==undefined)o[k]=kind==='trip'&&k==='days'?'':Array.isArray(EMPTY[k])?[]:EMPTY[k]??'';});
+  if(kind==='trip'){o.dest||='Resa';if(!o.people?.length)o.people=['Jag'];}
+}
+function localRows(t){
+  const m={};
+  t.events.forEach(e=>m['event:'+e.id]=shareRow('event',e));
+  t.list.forEach(x=>{if(x.cat!=='pack')m[x.cat+':'+x.id]=shareRow(x.cat,x);});
+  return m;
+}
+function putRow(t,key,p){
+  const [kind,raw]=key.split(':'),id=Number(raw),arr=kind==='event'?t.events:t.list;
+  const i=arr.findIndex(x=>x.id===id&&(kind==='event'||x.cat===kind));
+  if(!p){if(i>=0)arr.splice(i,1);return;}
+  if(i>=0)return setFields(arr[i],p,kind);
+  const o=kind==='event'?{id,type:'activity',name:'',date:'',time:'',note:''}:{id,cat:kind,text:'',done:false};
+  setFields(o,p,kind);arr.push(o);
+}
+// Båda har ändrat: fält för fält, och det jag själv har ändrat vinner
+function merge3(base,mine,theirs){
+  const o={};new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)]).forEach(k=>{const v=same(mine[k],base[k])?theirs[k]:mine[k];if(v!==undefined)o[k]=v;});
+  return o;
+}
+const myHearts=s=>Object.keys(s.hearts).filter(k=>s.hearts[k].includes(s.uid));
+const memberName=(t,uid)=>uid===t.shared?.uid?'Du':t.shared?.members.find(m=>m.id===uid&&m.status==='active')?.name||'';
+const party=t=>t.shared?t.shared.members.filter(m=>m.status==='active'):[];
+const waitingFor=t=>t.shared?.owner?t.shared.members.filter(m=>m.status==='pending'):[];
+// Namnen som visas. För en gemensam resa är det de som är med, plus namn någon har skrivit in.
+function folk(t,others){
+  if(!t.shared)return t.people;
+  const me=party(t).find(m=>m.id===t.shared.uid)?.name||session()?.name||'Jag',rest=party(t).filter(m=>m.id!==t.shared.uid).map(m=>m.name||'Utan namn');
+  const seen=new Set([me,...rest].map(low)),extra=t.people.filter(x=>x!=='Jag'&&!seen.has(low(x)));
+  return others?[...rest,...extra]:[me,...rest,...extra];
+}
+
+let syncing=false,syncAgain=false,syncTimer=0,syncState='',syncAt=0;
+const anyShared=()=>S.trips.some(t=>t.shared)||S.gone?.length;
+function queueSync(ms=1500){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,ms);}
+const api=(path,token,o={})=>sb('/rest/v1/'+path,{token,...o});
+// Mitt i ett formulär får inget bytas ut under fingrarna
+const typing=()=>clEdit!=null||['event','trip','decide'].some(m=>document.getElementById('modal-'+m).classList.contains('open'))||(document.activeElement?.matches?.('#main input:not([type=checkbox]),#main textarea')&&!!document.activeElement.value);
+const unsent=t=>{const s=t.shared,l=localRows(t);return !same(SHARE.trip(t),s.base.trip)||!same(l,s.base.rows)||!same(myHearts(s).sort(),[...s.base.hearts].sort());};
+
+async function syncNow(){
+  clearTimeout(syncTimer);
+  const a=session();if(!a)return;
+  if(syncing){syncAgain=true;return;}
+  syncing=true;let changed=false;
+  try{changed=await syncRun(a.id);syncState='ok';syncAt=Date.now();}
+  catch(e){syncState=e.offline?'offline':'fel';if(!e.offline)console.error('Synken gick inte',e);}
+  syncing=false;
+  if(changed)refreshView();else showSyncState();
+  if(authAt==='party'&&document.getElementById('modal-party').classList.contains('open'))renderParty();
+  if(syncAgain){syncAgain=false;queueSync(300);}
+}
+async function syncRun(uid){
+  const token=await accessToken();if(!token)return false;
+  for(const g of(S.gone||[]).filter(g=>g.uid===uid)){
+    await api(g.op==='delete'?`trips?id=eq.${g.sid}`:`trip_members?trip_id=eq.${g.sid}&user_id=eq.${uid}`,token,{method:'DELETE'});
+    S.gone=S.gone.filter(x=>x!==g);save(true);
+  }
+  const before=S.trips.filter(t=>t.shared?.uid===uid),get=p=>api(p,token,{method:'GET'});
+  const [trips,members,hearts]=await Promise.all([get('trips?select=id,owner_id,data'),get('trip_members?select=trip_id,user_id,role,status,name,email&order=created_at'),get('hearts?select=trip_id,event_id,user_id')]);
+  const rows={};
+  await Promise.all(trips.map(async r=>{
+    const cur=before.find(t=>t.shared.sid===r.id)?.shared.cursor;
+    // Tio sekunder bakåt, ifall två sparade samtidigt
+    rows[r.id]=await get(`trip_rows?select=kind,id,data,deleted,updated_at&trip_id=eq.${r.id}&order=updated_at&limit=1000${cur?`&updated_at=gte.${encodeURIComponent(new Date(new Date(cur)-1e4).toISOString())}`:''}`);
+  }));
+  if(session()?.id!==uid)return false;
+  if(typing()){queueSync(4000);return false;}
+  let changed=false;
+  const gone=new Set((S.gone||[]).map(g=>g.sid)),seen=new Set(trips.map(r=>r.id));
+  // Borttagen resa, eller så är jag inte med längre: min kopia blir en vanlig resa
+  before.filter(t=>t.shared&&!seen.has(t.shared.sid)).forEach(t=>{delete t.shared;delete t.shareId;ls.set('ferd-note',`${place(t)} delas inte längre. Din kopia finns kvar på telefonen.`);changed=true;});
+  for(const r of trips){
+    if(gone.has(r.id)||!isUid(r.id))continue;
+    let t=S.trips.find(t=>t.shared?.sid===r.id)||S.trips.find(t=>t.shareId===r.id&&!t.shared);
+    if(!t){t={id:nid(),dest:'',from:'',to:'',people:['Jag'],phase:'dream',why:'',note:'',mood:'',tags:[],progress:0,rating:0,events:[],list:[],reflection:''};S.trips.unshift(t);setFields(t,SHARE.trip(r.data),'trip');changed=true;}
+    const s=t.shared??={sid:r.id,uid,cursor:'',base:{trip:SHARE.trip(r.data),rows:{},hearts:[]},members:[],hearts:{}};
+    s.owner=r.owner_id===uid;
+    const ms=members.filter(m=>m.trip_id===r.id&&isUid(m.user_id)).map(m=>({id:m.user_id,role:m.role,status:m.status,name:txt(m.name,80),email:txt(m.email,200)}));
+    if(!same(ms,s.members)){s.members=ms;changed=true;}
+    // Resan
+    const theirs=SHARE.trip(r.data),mine=SHARE.trip(t);
+    if(!same(theirs,s.base.trip)){
+      const m=same(mine,s.base.trip)?theirs:merge3(s.base.trip,mine,theirs);
+      if(!same(m,mine)){setFields(t,m,'trip');changed=true;}
+      s.base.trip=theirs;
+    }
+    // Raderna
+    const local=localRows(t);
+    for(const x of rows[r.id]||[]){
+      if(!/^\d{1,16}$/.test(x.id))continue;
+      const key=x.kind+':'+x.id,B=s.base.rows[key],L=local[key],R=x.deleted?undefined:shareRow(x.kind,x.data||{});
+      if(x.updated_at>s.cursor)s.cursor=x.updated_at;
+      if(same(R,B))continue;
+      if(R)s.base.rows[key]=R;else delete s.base.rows[key];
+      if(same(L,R))continue;
+      if(same(L,B)||!L){putRow(t,key,R);changed=true;} // min är orörd, eller så har någon ändrat det jag tog bort
+      else if(R){putRow(t,key,merge3(B||{},L,R));changed=true;} // annars tog någon bort det jag ändrade: den får vara kvar
+    }
+    // Hjärtan: andras som de är, mina bara om jag inte just har ändrat
+    t.list.sort((a,b)=>a.id-b.id);
+    const h={};hearts.filter(x=>x.trip_id===r.id).forEach(x=>(h[x.event_id]??=[]).push(x.user_id));
+    const serverMine=Object.keys(h).filter(k=>h[k].includes(uid)),localMine=myHearts(s);
+    new Set([...serverMine,...localMine,...s.base.hearts]).forEach(k=>{
+      const l=localMine.includes(k),b=s.base.hearts.includes(k),on=l!==b?l:serverMine.includes(k);
+      h[k]=(h[k]||[]).filter(u=>u!==uid);if(on)h[k].push(uid);if(!h[k].length)delete h[k];
+    });
+    const norm=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,[...v].sort()]));
+    if(!same(norm(h),norm(s.hearts))){s.hearts=h;changed=true;}
+    s.base.hearts=serverMine;
+  }
+  const inv=ls.get('ferd-invite');
+  if(inv?.state==='pending'&&!members.some(m=>m.user_id===uid&&m.status==='pending')){
+    setInvite({state:trips.some(r=>r.owner_id!==uid&&!before.some(t=>t.shared?.sid===r.id))?'active':'removed'});changed=true;
+    if(authAt==='join'&&document.getElementById('modal-join').classList.contains('open'))renderJoin();
+  }
+  save(true);
+  if(changed)refreshView();
+  for(const t of S.trips.filter(t=>t.shared?.uid===uid))await pushTrip(t,token);
+  return false;
+}
+async function pushTrip(t,token){
+  const s=t.shared,sid=s.sid,mine=SHARE.trip(t);
+  if(!same(mine,s.base.trip)){await api(`trips?id=eq.${sid}`,token,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{data:mine}});s.base.trip=mine;save(true);}
+  const L=localRows(t),B=s.base.rows,out=[];
+  new Set([...Object.keys(L),...Object.keys(B)]).forEach(key=>{
+    if(same(L[key],B[key]))return;
+    const [kind,id]=key.split(':');out.push({trip_id:sid,kind,id,data:L[key]||B[key],deleted:!L[key]});
+  });
+  for(let i=0;i<out.length;i+=200){
+    const part=out.slice(i,i+200);
+    await api('trip_rows?on_conflict=trip_id,kind,id',token,{headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:part});
+    part.forEach(x=>{if(x.deleted)delete B[x.kind+':'+x.id];else B[x.kind+':'+x.id]=x.data;});save(true);
+  }
+  const now=myHearts(s),add=now.filter(k=>!s.base.hearts.includes(k)),del=s.base.hearts.filter(k=>!now.includes(k));
+  if(add.length)await api('hearts?on_conflict=trip_id,event_id,user_id',token,{headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:add.map(event_id=>({trip_id:sid,event_id}))});
+  if(del.length)await api(`hearts?trip_id=eq.${sid}&user_id=eq.${s.uid}&event_id=in.(${del.map(encodeURIComponent).join(',')})`,token,{method:'DELETE'});
+  if(add.length||del.length){s.base.hearts=now;save(true);}
+}
+// Visar det nya utan att hoppa i sidan
+function refreshView(){
+  if(ferdCurrentView!=='detail'){if(!document.querySelector('#main audio'))showView(ferdCurrentView);return;}
+  if(!S.trips.includes(S.currentTrip))return;
+  renderDetailHead();
+  const tab=[...document.querySelectorAll('.dtab')].findIndex(b=>b.classList.contains('active'));
+  if(tab===0)renderItinerary();if(tab===1)renderChecklist();
+}
+function showSyncState(){
+  const el=document.getElementById('d-sync'),t=S.currentTrip;if(!el)return;
+  const off=t?.shared&&session()&&syncState!=='ok'&&syncState&&unsent(t);
+  el.textContent=!t?.shared?'':!session()?'Du är utloggad, så ändringar stannar på telefonen.':off?(syncState==='offline'?'Inget nät. Allt fungerar ändå, och dina ändringar skickas sen.':'Ändringarna ligger på telefonen. Ferð försöker skicka dem igen.'):'';
+}
+
+// ── Bjud in ──────────────────────────────────────────────────────────
+let partyLink='',partyMsg='',partyBusy=false;
+const errText=e=>e.offline?'Det finns inget nät just nu. Försök igen när du är uppkopplad.':'Det gick inte just nu. Försök igen om en stund.';
+function setAuth(at){authAt=at;['account','join-box','party-box'].forEach(id=>document.getElementById(id).innerHTML='');accMsg='';}
+function openParty(){
+  if(S.currentTrip.test)return;
+  setAuth('party');partyLink='';partyMsg='';openModal('party');renderParty();
+  if(S.currentTrip.shared&&session()){syncNow();if(S.currentTrip.shared.owner)loadInvite();}
+}
+function renderParty(){
+  const t=S.currentTrip,el=document.getElementById('party-box'),s=t?.shared,dis=partyBusy?'disabled':'';if(!t)return;
+  const msg=`<p class="acc-msg" role="status">${esc(partyMsg)}</p>`;
+  if(!session()){el.innerHTML=`<p class="data-text">Alla i sällskapet ser och ändrar samma resa. Logga in först, så att ni hittar varandra.</p><div class="account">${loginForm()}</div>`;return;}
+  if(!s){el.innerHTML=`<p class="data-text">Alla i sällskapet ser och ändrar samma resa: idéer, tidslinje, Boka och fixa och Innan du går. Bokningsnummer syns för alla som är med.</p><p class="data-text">Packlistan, Fäst och Reflektera är bara dina.</p><p class="data-text">Resan sparas då också i en databas i Stockholm. Dina andra resor stannar på telefonen.</p><button class="btn btn-acid" onclick="shareTrip()" ${dis}>Dela resan</button>${msg}`;return;}
+  if(s.uid!==session().id){el.innerHTML='<p class="data-text">Resan delas från ett annat konto än det du är inloggad med.</p>';return;}
+  const wait=waitingFor(t).map(m=>`<section class="p-wait"><b>${esc(m.name||'Någon')} vill vara med</b><small>${esc(m.email)}</small><div><button class="btn btn-sm btn-acid" onclick="setMember('${m.id}','active')" ${dis}>Släpp in</button><button class="btn btn-sm" onclick="setMember('${m.id}','removed')" ${dis}>Nej</button></div></section>`).join('');
+  const list=party(t).map(m=>`<li><span class="p-av" aria-hidden="true">${esc((m.name||'?')[0].toUpperCase())}</span><span><b>${esc(m.name||'Utan namn')}${m.id===s.uid?' (du)':''}</b><small>${m.role==='owner'?'Skapade resan':esc(m.email)}</small></span>${s.owner&&m.role!=='owner'?`<button class="btn btn-sm" onclick="setMember('${m.id}','removed')" aria-label="Ta bort ${esc(m.name)} ur sällskapet" ${dis}>Ta bort</button>`:''}</li>`).join('');
+  const out=s.owner?s.members.filter(m=>m.status==='removed').map(m=>`<p class="data-text p-note">${esc(m.name||m.email)} är inte med. <button class="f-more" onclick="setMember('${m.id}','active')" ${dis}>Släpp in</button></p>`).join(''):'';
+  el.innerHTML=`<p class="data-text">Alla i sällskapet ser och ändrar samma resa.</p>${wait}<ul class="p-list">${list}</ul>${out}`
+    +(s.owner?`<button class="btn btn-acid" onclick="sendInvite()" ${partyLink&&!partyBusy?'':'disabled'}><i class="ti ti-send" aria-hidden="true"></i> Skicka en inbjudan</button><p class="data-text p-note">Länken gäller i sju dagar. Ingen ser resan förrän du har släppt in dem.${partyLink?' <button class="f-more" onclick="closeInvite()">Stäng länken</button>':''}</p>`
+      :`<button class="btn btn-sm" onclick="leaveTrip()" ${dis}>Lämna resan</button>`)+msg
+    +`<p class="data-text p-note">${syncState==='offline'?'Inget nät just nu. Ändringar skickas sen.':syncAt?`Uppdaterad ${new Date(syncAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})}.`:''}</p>`;
+}
+async function partyRun(fn){
+  if(partyBusy)return;partyBusy=true;partyMsg='';renderParty();
+  try{await fn();}catch(e){if(!e.offline)console.error(e);partyMsg=errText(e);}
+  partyBusy=false;renderParty();
+}
+function shareTrip(){
+  const t=S.currentTrip;
+  return partyRun(async()=>{
+    const token=await accessToken(),uid=session()?.id;if(!token)return;
+    t.shareId??=crypto.randomUUID();save(true); // samma id om svaret försvinner på vägen
+    const data=SHARE.trip(t);
+    await api('profiles?on_conflict=id',token,{headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:uid,name:session().name}});
+    try{await api('trips',token,{headers:{Prefer:'return=minimal'},body:{id:t.shareId,data}});}catch(e){if(e.status!==409)throw e;}
+    t.shared??={sid:t.shareId,uid,owner:true,cursor:'',base:{trip:data,rows:{},hearts:[]},members:[{id:uid,role:'owner',status:'active',name:session().name,email:session().email}],hearts:{}};
+    save(true);await fetchInvite(t);renderDetailHead();syncNow();
+  });
+}
+async function fetchInvite(t){
+  const token=await accessToken();if(!token)return;
+  const sid=t.shared.sid,soon=encodeURIComponent(new Date(Date.now()+864e5).toISOString());
+  let l=await api(`invites?select=token&trip_id=eq.${sid}&expires_at=gt.${soon}&order=expires_at.desc&limit=1`,token,{method:'GET'});
+  if(!l.length)l=await api('invites?select=token',token,{headers:{Prefer:'return=representation'},body:{trip_id:sid}});
+  if(S.currentTrip===t)partyLink=`${location.origin}${location.pathname}#bjud=${l[0].token}`;
+}
+async function loadInvite(){const t=S.currentTrip;try{await fetchInvite(t);}catch(e){partyMsg=errText(e);}if(S.currentTrip===t)renderParty();}
+async function sendInvite(){
+  const t=S.currentTrip,data={title:'Ferð',text:`Följ med till ${place(t)}! Öppna länken och skriv ditt namn, så släpper jag in dig.`,url:partyLink};
+  if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(partyLink);partyMsg='Länken är kopierad. Klistra in den i ett meddelande.';}catch(e){partyMsg=partyLink;}
+  renderParty();
+}
+function closeInvite(){
+  if(!confirm('Stänga länken? Den som har den kan inte gå med längre. De som redan är med påverkas inte.'))return;
+  const t=S.currentTrip;
+  partyRun(async()=>{await api(`invites?trip_id=eq.${t.shared.sid}`,await accessToken(),{method:'DELETE'});partyLink='';partyMsg='Länken är stängd. Öppna Resesällskap igen när du vill ha en ny.';});
+}
+function setMember(uid,status){
+  const t=S.currentTrip,m=t.shared.members.find(m=>m.id===uid);
+  if(status==='removed'&&m.status==='active'&&!confirm(`Ta bort ${m.name} ur sällskapet? Resan slutar uppdateras i den telefonen, men det som redan finns där går inte att ta tillbaka.`))return;
+  partyRun(async()=>{await api(`trip_members?trip_id=eq.${t.shared.sid}&user_id=eq.${uid}`,await accessToken(),{method:'PATCH',headers:{Prefer:'return=minimal'},body:{status}});m.status=status;save(true);renderDetailHead();});
+}
+// Vad som händer med en delad resa när den tas bort här
+function dropShared(t){if(t.shared)(S.gone??=[]).push({sid:t.shared.sid,uid:t.shared.uid,op:t.shared.owner?'delete':'leave'});}
+const dropText=t=>!t.shared?'':t.shared.owner?' Resan slutar delas med sällskapet, men de får behålla sin kopia.':' Du lämnar resan. De andra har den kvar.';
+function leaveTrip(){
+  const t=S.currentTrip;if(!confirm(`Lämna ${place(t)}? Resan försvinner från din telefon. De andra har den kvar.`))return;
+  dropShared(t);S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('party');showView('home');
+}
+
+// ── Gå med ───────────────────────────────────────────────────────────
+const invite=()=>{const i=ls.get('ferd-invite');return i&&Date.now()-i.at<8*864e5?i:null;};
+const setInvite=o=>ls.set('ferd-invite',{...invite(),...o});
+function readInvite(){
+  const m=location.hash.match(/^#bjud=([0-9a-f]{32})$/);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  ls.set('ferd-invite',{token:m[1],at:Date.now(),state:''});openJoin();
+}
+async function openJoin(){
+  setAuth('join');openModal('join');renderJoin();
+  const i=invite();if(!i||i.dest)return;
+  try{const r=await sb('/rest/v1/rpc/invite_info',{body:{invite:i.token}});setInvite(r?.[0]?{dest:txt(r[0].dest,200),inviter:txt(r[0].inviter,80),state:''}:{state:'old'});}
+  catch(e){accMsg=errText(e);}
+  renderJoin();
+}
+function renderJoin(){
+  const i=invite(),el=document.getElementById('join-box'),title=document.getElementById('join-title'),msg=`<p class="acc-msg" role="status">${esc(accMsg)}</p>`;
+  const who=esc(i?.inviter||'den som bjöd in dig'),to=esc((i?.dest||'').split(',')[0].trim()||'resan');
+  title.textContent=i?.dest?`Följ med till ${i.dest.split(',')[0].trim()}`:'Inbjudan';
+  if(!i||i.state==='old')el.innerHTML='<p class="data-text">Länken gäller inte längre. Be om en ny.</p>';
+  else if(!i.dest)el.innerHTML=accMsg?`${msg}<button class="btn" onclick="openJoin()">Försök igen</button>`:'<p class="data-text">Hämtar inbjudan …</p>';
+  else if(!session())el.innerHTML=`<p class="data-text">Från ${who}. Du kan lägga till idéer, se planen och dela på det som ska fixas.</p><div class="account">${loginForm()}</div><p class="data-text p-note">Ditt namn och din mejl syns för sällskapet.</p>`;
+  else if(i.state==='pending')el.innerHTML=`<div class="p-wait"><b>Väntar på att ${who} släpper in dig</b><p class="data-text">Då dyker ${to} upp här. Lägger du Ferð på hemskärmen loggar du in en gång till, med samma mejl.</p></div>`;
+  else if(i.state==='active')el.innerHTML=`<p class="data-text">Du är med! Resan till ${to} finns nu bland dina resor.</p>`;
+  else if(i.state==='removed')el.innerHTML=`<p class="data-text">Du är inte med på resan just nu. Prata med ${who} om du vill vara med.</p>`;
+  else el.innerHTML=`<p class="data-text">Från ${who}. Du går med som ${esc(session().name||session().email)}. Ditt namn och din mejl syns för sällskapet.</p><button class="btn btn-acid" onclick="joinTrip()" ${accBusy?'disabled':''}>Gå med</button>${msg}`;
+}
+async function joinTrip(){
+  const i=invite();if(!i)return renderJoin();
+  accMsg='';
+  try{const st=await sb('/rest/v1/rpc/join_trip',{token:await accessToken(),body:{invite:i.token,display_name:session()?.name||''}});setInvite({state:st});if(st==='active')syncNow();}
+  catch(e){if(/gäller inte/.test(e.message))setInvite({state:'old'});else accMsg=errText(e);}
+  renderJoin();
+}
+function partyHome(){
+  const i=invite(),note=ls.get('ferd-note');
+  return S.trips.filter(t=>waitingFor(t).length).map(t=>`<section class="f-box p-home"><h3>${esc(andList(waitingFor(t).map(m=>m.name||'Någon')))} vill vara med till ${esc(place(t))}</h3><button class="btn btn-sm btn-acid" onclick="openTrip(${t.id});openParty()">Öppna</button></section>`).join('')
+    +(i?.state==='pending'?`<section class="f-box p-home"><h3>Väntar på ${esc(i.inviter||'den som bjöd in dig')}</h3><p>Resan till ${esc((i.dest||'').split(',')[0])} dyker upp när du har blivit insläppt.</p></section>`:'')
+    +(note?`<section class="f-box p-home"><p>${esc(note)}</p><button class="btn btn-sm" onclick="ls.del('ferd-note');renderHome()">Okej</button></section>`:'');
+}
+
+// ── Hjärtan och ansvar ───────────────────────────────────────────────
+const heartsOf=(t,id)=>t.shared?.hearts[id]?.length||0;
+function heartBtn(t,e){
+  if(!t.shared||e.date||t.phase==='past')return'';
+  const l=t.shared.hearts[e.id]||[],on=l.includes(t.shared.uid),names=l.map(u=>memberName(t,u)).filter(Boolean);
+  return`<button class="ev-heart" aria-pressed="${on}" aria-label="${on?'Ta bort ditt hjärta från':'Ge hjärta åt'} ${esc(e.name)}. ${l.length} hjärtan${names.length?': '+esc(names.join(', ')):''}" onclick="toggleHeart(${e.id})"><i class="ti ti-heart${on?'-filled':''}" aria-hidden="true"></i>${l.length||''}</button>`;
+}
+function toggleHeart(id){
+  const s=S.currentTrip.shared,l=s.hearts[id]||[];
+  s.hearts[id]=l.includes(s.uid)?l.filter(u=>u!==s.uid):[...l,s.uid];if(!s.hearts[id].length)delete s.hearts[id];
+  save();renderItinerary();document.querySelector(`.ev-heart[onclick="toggleHeart(${id})"]`)?.focus({preventScroll:true});
+}
+function whoPicker(t,x){
+  if(!t.shared||x.cat==='pack')return'';
+  return`<select class="cl-who" aria-label="Ansvarig för ${esc(x.text)}" onchange="setWho(${x.id},${!!x.ev},this.value)"><option value="">Vem?</option>${party(t).map(m=>`<option value="${m.id}" ${m.id===x.who?'selected':''}>${esc(m.id===t.shared.uid?'Du':m.name||'Utan namn')}</option>`).join('')}</select>`;
+}
+function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
 function renderDataStatus(){
   const p={yes:'Skyddad – webbläsaren rensar inte datan automatiskt.',no:'Inte skyddad – lägg Ferð på hemskärmen och exportera backup ibland.',unsupported:'Webbläsaren kan inte skydda datan – exportera backup ibland.',unknown:'Kollar skydd…'}[persistState];
@@ -1612,7 +1947,7 @@ async function importData(input){
       await idbSet(mediaKey(id),{type:m[1],buf:Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)).buffer});
     }
   }catch(e){console.error(e);alert('Bilderna och ljudet fick inte plats. Inget har ersatts.');gcMedia();return;}
-  S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.currentTrip=null;
+  S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.gone=d.gone||[];S.currentTrip=null;
   save();gcMedia();closeModal('data');showView('home');
 }
 
@@ -1621,11 +1956,21 @@ async function importData(input){
   await load();
   startTrips();
   showView('home');
+  readInvite();syncNow();
   persistState=await askPersist();
 })();
+window.addEventListener('hashchange',readInvite);
+window.addEventListener('online',()=>syncNow());
+// Hämta andras ändringar medan en gemensam resa är framme, annars bara när appen öppnas
+setInterval(()=>{
+  if(document.hidden||!session())return;
+  const open=ferdCurrentView==='detail'?S.currentTrip?.shared:ferdCurrentView==='now'&&byPhase('now').some(t=>t.shared);
+  if(open||invite()?.state==='pending'||S.trips.some(t=>t.shared&&unsent(t)))syncNow();
+},30000);
 
 // Tillbaka i appen: ny tid, nytt väder
 document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)syncNow();
   if(document.hidden||document.querySelector('.modal-overlay.open'))return;
   startTrips();if(['home','now'].includes(ferdCurrentView))showView(ferdCurrentView);
 });

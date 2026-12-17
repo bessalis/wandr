@@ -335,6 +335,24 @@ a.btn{text-decoration:none}
 .acc-code{font-family:var(--font-ui);font-size:26px;font-weight:700;letter-spacing:.2em}
 .acc-msg{margin:10px 0 0;font-weight:700;font-size:14px}.acc-msg:empty{display:none}
 
+/* Resa ihop */
+.d-party{margin:12px 0 14px}.d-party:empty{display:none}
+.p-count{margin-left:8px;padding:1px 7px;background:var(--ferd-accent);border:2px solid var(--ferd-ink)}
+.d-sync{margin:10px 0 0;font-size:13.5px;line-height:1.4}.d-sync:empty{display:none}
+.p-list{list-style:none;margin:14px 0;padding:0;border:3px solid var(--ferd-ink);background:var(--ferd-surface)}
+.p-list li{display:flex;align-items:center;gap:11px;padding:10px 11px;border-top:2px solid var(--ferd-ink)}.p-list li:first-child{border-top:0}
+.p-list li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.p-list b,.p-wait b{font-family:var(--font-ui);font-size:16px;line-height:1.25}.p-list small,.p-wait small{display:block;font-size:13px;overflow-wrap:anywhere}
+.p-av{flex:none;width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--ferd-ink);border-radius:50%;background:var(--ferd-accent);font-family:var(--font-ui);font-weight:700}
+.p-wait{margin:14px 0;padding:12px;border:3px solid var(--ferd-ink);background:var(--ferd-note)}
+.p-wait div{display:flex;gap:9px;margin-top:10px}
+.p-note{margin-top:12px}
+.p-home{background:var(--ferd-note)}.p-home h3{font-family:var(--font-ui);font-size:17px;text-transform:none}.p-home .btn{margin-top:10px}.p-home p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.ev-heart{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 8px;border:2px solid var(--ferd-ink);background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;font-size:15px;cursor:pointer}
+.ev-heart[aria-pressed=true]{background:var(--ferd-accent)}.ev-heart i{font-size:18px}
+.cl-who{flex:none;max-width:104px;min-height:44px;padding:0 6px;border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;font-size:16px;text-overflow:ellipsis}
+@media(max-width:375px){.cl-item:has(.cl-who){flex-wrap:wrap}.cl-item .cl-txt{flex:1 1 0;min-width:calc(100% - 90px)}.cl-who{order:3;margin-left:31px;max-width:200px}}
+
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}
 .topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}
