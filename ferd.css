@@ -259,7 +259,7 @@ img.scene{object-fit:cover}
 .ev-more summary::after{content:'+';font-size:22px}
 .ev-more[open] summary::after{content:'–'}
 .ev-note-in{min-height:76px}
-#modal-event[data-kind=travel] .only-place,#modal-event[data-kind=place] .only-travel{display:none}
+#modal-event[data-kind=travel] .only-place,#modal-event:not([data-kind=travel]) .only-travel,#modal-event:not([data-kind=hotel]) .only-hotel{display:none}
 .btn-del{box-shadow:none;border-width:2px}
 .data-test{border-top:2px solid var(--ferd-ink);margin-top:18px;padding-top:14px}
 .data-test h3{font-family:var(--font-ui);font-size:17px;margin-bottom:4px}
@@ -294,6 +294,17 @@ select.form-input{appearance:none;-webkit-appearance:none;min-height:44px;backgr
 .f-todo small,.f-soonrow small{display:block;font-size:13px;color:var(--ink2)}
 .f-soonrow{display:block;width:100%;min-height:44px;padding:7px 0;border:0;background:none;text-align:left;font:inherit;font-size:15px;color:var(--ferd-ink);cursor:pointer}
 .f-soon{background:var(--ferd-note)}
+
+/* Vad är bestämt? */
+.dec-opt{display:flex;align-items:center;gap:12px;width:calc(100% - 6px);margin:0 0 16px;padding:13px 14px;border:3px solid var(--ferd-ink);background:var(--ferd-surface);box-shadow:6px 6px 0 var(--ferd-ink);color:var(--ferd-ink);text-align:left;font:inherit;font-size:14px;line-height:1.4;cursor:pointer}
+.dec-opt:first-of-type{background:var(--ferd-accent)}
+.dec-opt:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ferd-ink)}
+.dec-opt span{flex:1}.dec-opt b{display:block;font-family:var(--font-ui);font-size:19px;line-height:1.25}
+.dec-opt i{font-size:22px}
+.dec-types{margin-bottom:14px}
+.dec-saved{background:var(--ferd-note);border:2px solid var(--ferd-ink);padding:6px 11px;margin-bottom:14px;font-size:14px;font-weight:700}
+.ev-card{flex-wrap:wrap}.ev-body{flex:1 1 0}
+.ev-day{order:9;flex:1 0 100%;width:100%}
 
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}

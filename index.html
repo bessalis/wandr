@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=8">
+<link rel="stylesheet" href="ferd.css?v=9">
 </head>
 <body>
 <div class="app">
@@ -254,6 +254,11 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
   </div>
 </div>
 
+<!-- MODAL: Vad är bestämt? -->
+<div class="modal-overlay" id="modal-decide" onclick="overlayClose(event,'decide')">
+  <div class="modal-box" id="decide-body"></div>
+</div>
+
 <!-- MODAL: Event -->
 <div class="modal-overlay" id="modal-event" onclick="overlayClose(event,'event')">
   <div class="modal-box">
@@ -290,6 +295,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
         </div>
         <div class="form-group"><label class="form-label" for="ev-number">Tåg- eller flygnummer</label><input class="form-input" id="ev-number" placeholder="Står på biljetten"></div>
       </div>
+      <div class="only-hotel"><div class="form-group"><label class="form-label" for="ev-until">Utcheckning</label><input class="form-input" id="ev-until" type="date"></div></div>
       <div class="only-place">
         <div class="form-group"><label class="form-label" for="ev-address">Adress eller plats</label><input class="form-input" id="ev-address" placeholder="Så hittar kartan rätt"></div>
         <div class="form-row">
@@ -422,7 +428,9 @@ let S={
 };
 
 const SEED=JSON.parse(JSON.stringify(S.trips)); // exempelresorna, används av testläget
-function fmtRange(a,b,f){if(!a&&!b)return'Inga datum än';return`${f(a)} – ${f(b)}`}
+function fmtRange(a,b,f){if(!a&&!b)return'Inga datum än';if(!a||!b||a===b)return f(a||b);return`${f(a)} – ${f(b)}`}
+// Resans datum, eller ungefär när om det inte är bestämt
+const tripWhen=(t,f)=>t.from||t.to?fmtRange(t.from,t.to,f):[t.about,t.days?`${t.days} ${+t.days===1?'dag':'dagar'}`:''].filter(Boolean).join(', ')||'Inga datum än';
 function fmt(d){if(!d)return'–';const[,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]}`}
 function fmtFull(d){if(!d)return'–';const[y,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]} ${y}`}
 
@@ -443,7 +451,7 @@ function startTrips(){
 // Ferð: vyn glider in från det håll man går (detalj = djupare)
 const PHASES=['dream','plan','now','past'];
 const PHASE_LABEL={dream:'Dröm',plan:'Plan',now:'Nu',past:'Minnen'};
-const PHASE_NEXT={dream:['Börja planera',"setPhase('plan')"],plan:['Starta resan',"setPhase('now')"],now:['Flytta till Minnen','markPast()']};
+const PHASE_NEXT={dream:['Börja planera','openDecide()'],plan:['Starta resan',"setPhase('now')"],now:['Flytta till Minnen','markPast()']};
 let ferdCurrentView='home';
 function ferdAnimateView(v){
   const el=document.getElementById('view-'+v);if(!el||v===ferdCurrentView)return;
@@ -510,7 +518,7 @@ const ARROW='<span class="f-arrow" aria-hidden="true"><i class="ti ti-arrow-up-r
 const head=(eyebrow,title,lead)=>`<div class="hero-eyebrow">${eyebrow}</div><h1 class="hero-title">${title}</h1><p class="hero-lead">${lead}</p>`;
 const cta=(label,phase)=>`<button class="f-cta btn btn-acid" onclick="openTripForm('${phase}')"><span>${label}</span><i class="ti ti-plus"></i></button>`;
 const secHead=(title,count)=>`<div class="f-sec"><h2>${title}</h2>${count?`<span class="f-count">${count}</span>`:''}</div>`;
-const tripLine=t=>t.why||(t.events.length?`${t.events.length} ${t.events.length===1?'sak sparad':'saker sparade'}`:t.from||t.to?fmtRange(t.from,t.to,fmt):'Bara en dröm än så länge');
+const tripLine=t=>t.why||(t.events.length?`${t.events.length} ${t.events.length===1?'sak sparad':'saker sparade'}`:t.from||t.to?tripWhen(t,fmt):'Bara en dröm än så länge');
 
 function card(t,{tag,sub,corner='',photo}){
   return`<article class="f-cardwrap">
@@ -530,7 +538,7 @@ function renderHome(){
   const hero=now||next||byPhase('plan')[0]||byPhase('dream')[0];
   const d=next?dayDiff(today,next.from):0;
   const lead=now?`Du är i ${esc(place(now))} just nu.`:next?`${esc(place(next))} ${d===0?'i dag':d===1?'i morgon':`om ${d} dagar`}.`:'Vart vill du härnäst?';
-  const line=t=>t.from||t.to?fmtRange(t.from,t.to,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
+  const line=t=>t.from||t.to?tripWhen(t,fmtFull):[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ');
   document.getElementById('view-home').innerHTML=head('MINA RESOR','Hem',lead)
     +(hero?card(hero,{tag:hero===now?'Pågår nu':hero===next?(d?`Om ${d} ${d===1?'dag':'dagar'}`:'I dag'):PHASE_LABEL[hero.phase],sub:line(hero)})+soonBox()+weatherBox(hero):cta('Spara en drömresa','dream'))
     +['now','plan','dream','past'].map(p=>{
@@ -563,13 +571,13 @@ function renderPlan(){
   let body=emptyBox('Inget planeras just nu','Öppna en drömresa och flytta den till Plan, eller börja på en ny.');
   if(t){
     const days=t.from&&t.to?dayDiff(t.from,t.to)+1:0;
-    body=card(t,{tag:days?`${days} dagar · ${MOODS[moodKey(t)].label}`:MOODS[moodKey(t)].label,sub:`${fmtRange(t.from,t.to,fmt)} · ${t.people.join(', ')}`})+dayList(t)+todoBox(t)
-      +(rest.length?secHead('Fler planer')+rest.map(x=>row(x,fmtRange(x.from,x.to,fmt))).join(''):'');
+    body=card(t,{tag:days?`${days} dagar · ${MOODS[moodKey(t)].label}`:MOODS[moodKey(t)].label,sub:`${tripWhen(t,fmt)} · ${t.people.join(', ')}`})+dayList(t)+todoBox(t)
+      +(rest.length?secHead('Fler planer')+rest.map(x=>row(x,tripWhen(x,fmt))).join(''):'');
   }
   document.getElementById('view-plan').innerHTML=head('02 / PLANEN','Plan','Resorna som håller på att bli av.')+cta('Planera en resa','plan')+secHead('Näst på tur',list.length?`${list.length} ${list.length===1?'resa':'resor'}`:'')+body;
 }
 function dayList(t){
-  const g={};[...t.events].sort((a,b)=>(a.time||'').localeCompare(b.time||'')).forEach(e=>(g[e.date||'']??=[]).push(e));
+  const g={};[...t.events].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).forEach(e=>(g[e.date||'']??=[]).push(e));
   const keys=Object.keys(g).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
   if(!keys.length)return'';
   return`<ol class="f-days">${keys.map(k=>`<li><span class="f-day">${k?(t.from?'D'+(dayDiff(t.from,k)+1):fmt(k)):'?'}</span><span><b>${esc(g[k][0].name)}</b>${g[k].length>1?`<small>${esc(g[k].slice(1).map(e=>e.name).join(', '))}</small>`:''}</span></li>`).join('')}</ol>`;
@@ -597,7 +605,7 @@ function renderNow(){
   const when=e=>e.date===now.date?e.time||'I dag':`${fmt(e.date)} ${e.time}`;
   const today=pins(t).filter(p=>p.date===now.date);
   el.innerHTML=head('03 / PÅ RESANDE FOT','Nu',over?`Hemma från ${esc(place(t))}.`:`${esc(place(t))} med ${esc(t.people.join(' och '))}.`)
-    +card(t,{tag,sub:fmtRange(t.from,t.to,fmt)})
+    +card(t,{tag,sub:tripWhen(t,fmt)})
     +(over?`<section class="f-box f-next"><h2>Välkommen hem</h2><p>Flytta resan till Minnen och skriv ner hur det var.</p><div class="f-actions"><button class="btn btn-acid" onclick="finishTrip(${t.id})">Flytta till Minnen</button></div></section>`
       :next?`<section class="f-box f-next"><div class="f-nexttop"><h3>Härnäst</h3><span class="f-time">${when(next)}</span></div>
       <h2>${esc(next.name)}</h2>${evFacts(next,now)}${next.note?`<p>${esc(next.note)}</p>`:''}
@@ -606,7 +614,7 @@ function renderNow(){
     +(later&&!over?`<div class="f-tile"><h3>Sen · ${when(later)}</h3><strong>${esc(later.name)}</strong></div>`:'')
     +weatherBox(over?null:t)
     +secHead(over?'Fäst något från resan':'Fäst något från i dag')+pinButtons(t)+pinGrid(t,over?pins(t):today)
-    +(rest.length?secHead('Fler resor')+rest.map(x=>row(x,fmtRange(x.from,x.to,fmt))).join(''):'');
+    +(rest.length?secHead('Fler resor')+rest.map(x=>row(x,tripWhen(x,fmt))).join(''):'');
   hydrate(el);
 }
 // Kartan söker på avreseorten för tåg och flyg, annars på adressen
@@ -633,7 +641,7 @@ function hoursNote(e,now){ // krockar planen med öppettiden?
 function evFacts(e,now){
   const warn=hoursNote(e,now),f=[];
   if(TRAVEL.includes(e.type)){if(e.from||e.to)f.push(esc([e.from,e.to].filter(Boolean).join(' → ')));if(e.number)f.push(`${e.type==='train'?'Tåg':'Flyg'} ${esc(e.number)}`);}
-  else{if(e.address)f.push(esc(e.address));if(e.open&&e.close)f.push(`Öppet ${hm(e.open)}–${hm(e.close)}${e.checked?`, kollat ${fmt(e.checked)}`:''}`);}
+  else{if(e.type==='hotel'&&e.until&&e.date){const n=dayDiff(e.date,e.until);f.push(`${n} ${n===1?'natt':'nätter'}, till ${fmt(e.until)}`);}if(e.address)f.push(esc(e.address));if(e.open&&e.close)f.push(`Öppet ${hm(e.open)}–${hm(e.close)}${e.checked?`, kollat ${fmt(e.checked)}`:''}`);}
   if(e.booking)f.push(`Bokning ${esc(e.booking)}`);
   return(f.length?`<div class="ev-facts">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(warn?`<div class="ev-warn"><i class="ti ti-clock"></i> ${warn}</div>`:'');
 }
@@ -645,7 +653,7 @@ function renderPast(){
   const list=byPhase('past').sort((a,b)=>(b.from||'').localeCompare(a.from||''));
   document.getElementById('view-past').innerHTML=head('04 / HEMKOMMEN','Minnen','Det som blev kvar när väskan var uppackad.')
     +secHead('Resor du gjort',`${list.length} ${list.length===1?'resa':'resor'}`)
-    +(list.length?list.map((t,i)=>card(t,{tag:`Resa nº ${String(list.length-i).padStart(2,'0')}${t.rating?' · '+'★'.repeat(t.rating)+'☆'.repeat(5-t.rating):''}`,sub:fmtRange(t.from,t.to,fmtFull)+(pins(t).length?` · ${pins(t).length} fästa`:''),photo:pins(t).find(p=>p.kind==='photo')?.id})
+    +(list.length?list.map((t,i)=>card(t,{tag:`Resa nº ${String(list.length-i).padStart(2,'0')}${t.rating?' · '+'★'.repeat(t.rating)+'☆'.repeat(5-t.rating):''}`,sub:tripWhen(t,fmtFull)+(pins(t).length?` · ${pins(t).length} fästa`:''),photo:pins(t).find(p=>p.kind==='photo')?.id})
       +(t.reflection?`<blockquote class="f-quote">${esc(t.reflection)}</blockquote>`:'')).join('')
     :emptyBox('Inga minnen än','När en resa är klar hamnar den här.'));
   hydrate(document.getElementById('view-past'));
@@ -822,10 +830,10 @@ function renderDetailHead(){
   const t=S.currentTrip;
   document.getElementById('d-eyebrow').textContent=[country(t),MOODS[moodKey(t)].label].filter(Boolean).join(' · ').toUpperCase();
   document.getElementById('d-bigname').textContent=place(t);
-  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${fmtRange(t.from,t.to,fmtFull)}</span><span><i class="ti ti-users"></i> ${esc(t.people.join(', '))}</span>`;
+  document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${esc(tripWhen(t,fmtFull))}</span><span><i class="ti ti-users"></i> ${esc(t.people.join(', '))}</span>`;
   document.getElementById('d-why').textContent=t.why||'';
   // Fasen är inget menyval: en knapp framåt, och en diskret väg tillbaka längst ner
-  const next=PHASE_NEXT[t.phase],prev=PHASES[PHASES.indexOf(t.phase)-1];
+  const next=t.phase==='plan'&&!t.from?['Sätt datum','openDecide()']:PHASE_NEXT[t.phase],prev=PHASES[PHASES.indexOf(t.phase)-1];
   document.getElementById('d-phase').innerHTML=next?`<button class="btn phase-next" onclick="${next[1]}">${next[0]} <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`:'';
   document.getElementById('d-phase-back').innerHTML=prev?`<button class="f-more phase-back" onclick="setPhase('${prev}')">Flytta tillbaka till ${PHASE_LABEL[prev]}</button>`:'';
 }
@@ -844,6 +852,86 @@ function showDTab(tab,btn){
   if(tab==='checklist'){clEdit=null;clPick=false;clKinds=null;renderChecklist();}
   if(tab==='pins')renderPins();
   if(tab==='reflect')renderReflect();
+}
+
+// En idé får en dag direkt i listan
+function dayPicker(t,e){
+  if(!t.from||!t.to)return'';
+  const n=Math.min(dayDiff(t.from,t.to)+1,60),o=[];
+  for(let i=0;i<n;i++){const d=addDays(t.from,i);o.push(`<option value="${d}">Dag ${i+1}, ${WD[new Date(d+'T12:00').getDay()]} ${fmt(d)}</option>`);}
+  return`<select class="form-input ev-day" aria-label="Lägg ${esc(e.name)} på en dag" onchange="placeIdea(${e.id},this.value)"><option value="">Lägg på en dag</option>${o.join('')}</select>`;
+}
+const WD=['sön','mån','tis','ons','tors','fre','lör'];
+const addDays=(a,n)=>{const d=new Date(a+'T12:00');d.setDate(d.getDate()+n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+function placeIdea(id,d){if(!d)return;S.currentTrip.events.find(x=>x.id===id).date=d;save();renderItinerary();}
+
+// ── Från dröm till plan: Vad är bestämt? ─────────────────────────────
+let dec={step:'',type:'flight',saved:[]};
+function openDecide(){dec={step:'',type:'flight',saved:[]};renderDecide();openModal('decide');}
+const dIn=(id,label,attr='')=>`<div class="form-group"><label class="form-label" for="dc-${id}">${label}</label><input class="form-input" id="dc-${id}" ${attr}></div>`;
+const dPair=(a,b)=>`<div class="form-row">${a}${b}</div>`;
+function renderDecide(){
+  const t=S.currentTrip,n=t.events.filter(e=>!e.date).length,el=document.getElementById('decide-body');
+  const foot=(main,fn,extra='')=>`${extra}<div class="modal-footer"><button class="btn" onclick="dec.step='';renderDecide()">Tillbaka</button><button class="btn btn-acid" onclick="${fn}">${main}</button></div>`;
+  if(!dec.step){
+    const o=(k,h,x)=>`<button class="dec-opt" onclick="dec.step='${k}';renderDecide()"><span><b>${h}</b>${x}</span><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`;
+    el.innerHTML=`<div class="modal-title">Vad är bestämt?</div><p class="data-text">En sak räcker. Resten kan vänta${n?`, och ${n===1?'din idé':`dina ${n} idéer`} följer med`:''}.</p>
+      ${o('booked','Vi har bokat något','Flyg, tåg eller boende. Datumen hämtas därifrån.')}${o('when','Vi vet när','En vecka eller några datum. Inget behöver vara bokat.')}${o('rough','Vi vill börja skissa','Ungefär när och hur länge räcker.')}
+      <div class="modal-footer"><button class="btn" onclick="closeModal('decide')">Avbryt</button></div>`;
+    return;
+  }
+  if(dec.step==='when')el.innerHTML=`<div class="modal-title">När åker ni?</div>${dPair(dIn('from','Första dagen',`type="date" value="${t.from||''}"`),dIn('to','Sista dagen',`type="date" value="${t.to||''}"`))}`+foot('Börja planera','decideWhen()');
+  if(dec.step==='rough')el.innerHTML=`<div class="modal-title">Ungefär när?</div>${dIn('about','När',`placeholder="T.ex. i maj, eller efter sommaren" value="${esc(t.about)}"`)}${dIn('days','Hur många dagar?',`type="number" inputmode="numeric" min="1" max="365" value="${esc(t.days)}"`)}<p class="data-text">Datumen kan du sätta när du vill.</p>`+foot('Börja planera','decideRough()');
+  if(dec.step==='booked'){
+    const hotel=dec.type==='hotel';
+    el.innerHTML=`<div class="modal-title">Vad är bokat?</div>
+      ${dec.saved.length?`<p class="dec-saved" role="status">Sparat: ${dec.saved.map(esc).join(', ')}</p>`:''}
+      <div class="opt-pills dec-types">${[['flight','plane','Flyg'],['train','train','Tåg'],['hotel','bed','Boende']].map(([k,i,l])=>`<button class="opt-pill ${dec.type===k?'sel':''}" aria-pressed="${dec.type===k}" onclick="dec.type='${k}';renderDecide()"><i class="ti ti-${i}" aria-hidden="true"></i> ${l}</button>`).join('')}</div>
+      ${hotel?dIn('name','Var bor ni?','placeholder="Namnet på boendet"')+dPair(dIn('from','Incheckning',`type="date" value="${t.from||''}"`),dIn('to','Utcheckning',`type="date" value="${t.to||''}"`))
+      :dIn('dep','Från','placeholder="T.ex. Arlanda eller Stockholm C"')+dPair(dIn('from','Dit',`type="date" value="${t.from||''}"`),dIn('time','Avgår','type="time"'))+dPair(dIn('to','Hem, om bokat',`type="date" value="${t.to||''}"`),dIn('time2','Avgår','type="time"'))}
+      ${dIn('booking','Bokningsnummer','autocapitalize="characters" placeholder="Kan vänta"')}`
+      +foot(dec.saved.length?'Spara och visa planen':'Börja planera','decideBooked(false)',`<button class="btn" onclick="decideBooked(true)"><i class="ti ti-plus"></i> Spara och lägg till en bokning till</button>`);
+  }
+}
+const dVal=id=>document.getElementById('dc-'+id)?.value.trim()||'';
+function decideDates(needTo){
+  const from=dVal('from'),to=dVal('to');
+  if(!from){alert('Fyll i det första datumet.');document.getElementById('dc-from').focus();return null;}
+  if(needTo&&!to){alert('Fyll i det sista datumet också.');document.getElementById('dc-to').focus();return null;}
+  if(to&&to<from){alert('Slutdatumet är före det första. Kolla datumen.');return null;}
+  if((to||from)<getLocalNow().date&&!confirm('De datumen har redan varit. Vill du fortsätta ändå?'))return null;
+  return{from,to};
+}
+function toPlan(){
+  const t=S.currentTrip;
+  if(t.phase==='dream')t.phase='plan';
+  save();closeModal('decide');renderDetailHead();showView('detail');showDTab('itinerary',document.querySelector('.dtab'));
+  document.getElementById('main').scrollTop=0;
+}
+function decideWhen(){const d=decideDates(true);if(!d)return;Object.assign(S.currentTrip,d,{about:'',days:''});toPlan();}
+function decideRough(){Object.assign(S.currentTrip,{about:dVal('about'),days:dVal('days')});toPlan();}
+function decideBooked(more){
+  const t=S.currentTrip,hotel=dec.type==='hotel';
+  // Allt sparat och formuläret orört: gå vidare
+  if(!more&&dec.saved.length&&!dVal('name')&&!dVal('dep')&&!dVal('booking')&&!dVal('time')){toPlan();return;}
+  const d=decideDates(hotel);if(!d)return;
+  if(hotel&&d.to===d.from){alert('Utcheckningen behöver vara minst en dag senare.');return;}
+  const city=place(t),dep=dVal('dep'),kind=dec.type==='train'?'Tåg':'Flyg',base={fixed:true,book:'done',booking:dVal('booking'),note:''};
+  const add=e=>t.events.push({id:nid(),...base,...e});
+  if(hotel)add({type:'hotel',name:dVal('name')||`Boende i ${city}`,date:d.from,time:'',until:d.to});
+  else{
+    add({type:dec.type,name:`${kind} till ${city}`,date:d.from,time:dVal('time'),from:dep,to:city});
+    if(d.to)add({type:dec.type,name:`${kind} hem`,date:d.to,time:dVal('time2'),from:city,to:dep});
+  }
+  // Datumen täcker alla bokningar
+  t.from=t.from&&t.from<d.from?t.from:d.from;
+  if(d.to)t.to=t.to&&t.to>d.to?t.to:d.to;
+  if(t.to&&t.to<t.from)t.to='';
+  t.about=t.days='';
+  t.list.filter(x=>x.text===(hotel?'Boka boende':'Boka resan dit och hem')).forEach(x=>x.done=true);
+  dec.saved.push(hotel?'boende':kind.toLowerCase());
+  if(more){if(t.phase==='dream')t.phase='plan';save();renderDetailHead();dec.type=hotel?'flight':'hotel';renderDecide();renderItinerary();}
+  else toPlan();
 }
 
 function getEventStatus(ev, simNow){
@@ -869,7 +957,7 @@ function renderItinerary(){
   const nextEv=t.phase==='now'&&allSorted.find(e=>getEventStatus(e,simNow)==='future');
 
   el.innerHTML=Object.keys(byDate).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)).map(date=>{
-    const evs=byDate[date].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    const evs=byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
     const dayRows=evs.map((e,i)=>{
       const status=t.phase==='now'&&e.date?getEventStatus(e,simNow):'future';
       const isNext=nextEv&&e.id===nextEv.id;
@@ -891,6 +979,7 @@ function renderItinerary(){
             ${e.note?`<div class="ev-note">${esc(e.note)}</div>`:''}
             ${linkHtml}
           </div>
+          ${!e.date&&t.phase==='plan'?dayPicker(t,e):''}
           <button class="ev-edit" onclick="openEvent(${e.id})" aria-label="Ändra ${esc(e.name)}"><i class="ti ti-pencil"></i></button>
         </div>
       </div>`;
@@ -930,7 +1019,7 @@ function dueText(x){
 function clRows(t,cat){
   const own=t.list.filter(x=>x.cat===cat).map(x=>({...x,date:dueDate(x.due,t.from)}));
   if(cat!=='book')return own;
-  const ev=t.events.filter(e=>e.book).map(e=>({id:e.id,ev:true,cat,text:(/^boka /i.test(e.name)?'':'Boka ')+e.name.split(' — ')[0],done:e.book==='done',due:e.bookBy,date:dueDate(e.bookBy,e.date||t.from)}));
+  const ev=t.events.filter(e=>e.book&&!(e.book==='done'&&!e.bookBy)).map(e=>({id:e.id,ev:true,cat,text:(/^boka /i.test(e.name)?'':'Boka ')+e.name.split(' — ')[0],done:e.book==='done',due:e.bookBy,date:dueDate(e.bookBy,e.date||t.from)}));
   const key=x=>x.date||(x.due?'8'+String(999-x.due.slice(2)).padStart(3,'0'):'9');
   return[...own,...ev].sort((a,b)=>!!a.done-!!b.done||key(a).localeCompare(key(b)));
 }
@@ -1070,7 +1159,7 @@ function renderReflect(){
   const stars=[1,2,3,4,5].map(n=>`<span class="star ${(t.rating||0)>=n?'lit':''}" onclick="setRating(${n})">${(t.rating||0)>=n?'★':'☆'}</span>`).join('');
   el.innerHTML=`<div class="reflect-card">
     <div class="reflect-dest">${esc(t.dest.toUpperCase())}</div>
-    <div class="reflect-dates">${fmtRange(t.from,t.to,fmtFull)}</div>
+    <div class="reflect-dates">${esc(tripWhen(t,fmtFull))}</div>
     <div class="star-row" id="star-row">${stars}</div>
     <textarea class="reflect-textarea" placeholder="Hur var resan? Bästa stunden? Vad nästa gång?" onchange="S.currentTrip.reflection=this.value;save()">${esc(t.reflection)}</textarea>
   </div>`;
@@ -1131,9 +1220,9 @@ function deleteTrip(){
   S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('trip');showView(S.back&&S.back!=='detail'?S.back:'home');
 }
 
-const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note'];
+const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note','until'];
 const evEl=k=>document.getElementById('ev-'+k);
-function evKind(){document.getElementById('modal-event').dataset.kind=TRAVEL.includes(S.evType)?'travel':'place';}
+function evKind(){document.getElementById('modal-event').dataset.kind=TRAVEL.includes(S.evType)?'travel':S.evType==='hotel'?'hotel':'place';}
 function openEvent(id){
   const e=S.editEvent=id?S.currentTrip.events.find(x=>x.id===id):null;
   S.evType=e?.type||(S.currentTrip.phase==='dream'?'activity':'train');evKind();
@@ -1143,7 +1232,7 @@ function openEvent(id){
   document.getElementById('ev-bookby-box').innerHTML=duePicker('ev-bookby',e?.bookBy||'d:21');evBook();
   if(!e&&S.currentTrip.phase!=='dream')evEl('date').value=S.currentTrip.from||'';
   document.getElementById('ev-title').textContent=e?'Ändra':S.currentTrip.phase==='dream'?'Ny idé':'Lägg till';
-  document.getElementById('ev-more').open=!!e&&['from','to','number','address','open','close','booking'].some(k=>e[k]);
+  document.getElementById('ev-more').open=!!e&&['from','to','number','address','open','close','booking','until'].some(k=>e[k]);
   document.getElementById('ev-del').classList.toggle('hidden',!e);
   openModal('event');
 }
@@ -1151,10 +1240,11 @@ function saveEvent(){
   const v={type:S.evType,fixed:evEl('fixed').checked};EV_FIELDS.forEach(k=>v[k]=evEl(k).value.trim());
   if(!v.name){evEl('name').focus();return;}
   if(v.fixed&&!v.date){alert('Något som är fast behöver ett datum.');evEl('date').focus();return;}
+  if(v.until&&(v.type!=='hotel'||v.until<=v.date))v.until='';
   if(v.link&&!/^https?:\/\//i.test(v.link))v.link='https://'+v.link;
   const e=S.editEvent;
   // Bokas den blir den fast, och raden i checklistan blir klar
-  if(v.fixed)v.book=e?.book||evEl('tobook').checked?'done':'';
+  if(v.fixed){v.book=e?.book||evEl('tobook').checked?'done':'';v.bookBy=e?.bookBy||(v.book&&!e?.fixed?readDue('ev-bookby'):'');}
   else{v.book=evEl('tobook').checked?'todo':'';v.bookBy=v.book?readDue('ev-bookby'):'';}
   // Öppettiden är kollad i dag om den är ny eller ändrad
   if(!v.open||!v.close)v.checked='';
