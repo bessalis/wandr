@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=9">
+<link rel="stylesheet" href="ferd.css?v=10">
 </head>
 <body>
 <div class="app">
@@ -196,9 +196,11 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
       </nav>
       <div class="dbody">
         <div id="tab-itinerary">
+          <form class="quick" id="quick" onsubmit="quickAdd();return false"><input class="add-input" id="quick-in" aria-label="Ny idé" placeholder="Klistra in en länk eller skriv" autocomplete="off" enterkeyhint="done"><button class="btn btn-acid" aria-label="Spara idén"><i class="ti ti-plus" aria-hidden="true"></i></button></form>
+          <p class="quick-msg" id="quick-msg" role="status"></p>
           <div class="sec-header">
-            <div class="sec-label">Händelser</div>
-            <button class="btn btn-sm" onclick="openEvent()"><i class="ti ti-plus"></i> Lägg till</button>
+            <div class="sec-label" id="itin-label">Händelser</div>
+            <button class="btn btn-sm" onclick="openEvent()">Fyll i mer</button>
           </div>
           <div id="itin-days"></div>
         </div>
@@ -302,7 +304,13 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
           <div class="form-group"><label class="form-label" for="ev-open">Öppnar</label><input class="form-input" id="ev-open" type="time"></div>
           <div class="form-group"><label class="form-label" for="ev-close">Stänger</label><input class="form-input" id="ev-close" type="time"></div>
         </div>
+        <div class="form-group"><span class="form-label">Går bara vissa dagar</span><div class="opt-pills" id="ev-days"></div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="ev-winFrom">Pågår från</label><input class="form-input" id="ev-winFrom" type="date"></div>
+          <div class="form-group"><label class="form-label" for="ev-winTo">Pågår till</label><input class="form-input" id="ev-winTo" type="date"></div>
+        </div>
       </div>
+      <div class="form-group"><label class="form-label" for="ev-tip">Tipsat av</label><input class="form-input" id="ev-tip" placeholder="T.ex. en kompis"></div>
       <div class="form-group"><label class="form-label" for="ev-booking">Bokningsnummer</label><input class="form-input" id="ev-booking" autocapitalize="characters"></div>
     </details>
     <div class="form-group"><label class="form-label" for="ev-note">Anteckning</label><textarea class="reflect-textarea ev-note-in" id="ev-note" placeholder="Vem tipsade, vad är bra att veta?"></textarea></div>
@@ -612,10 +620,15 @@ function renderNow(){
       <div class="f-actions"><a class="btn f-dark" target="_blank" rel="noopener" href="${mapUrl(next,t)}">Visa vägen</a><button class="btn" onclick="eventDone(${t.id},${next.id})">Klar</button></div></section>`
       :`<section class="f-box f-next"><h2>Inget mer inplanerat</h2><p>Lägg till något, eller låt dagen vara öppen.</p><div class="f-actions"><button class="btn" onclick="openTrip(${t.id})">Öppna resan</button></div></section>`)
     +(later&&!over?`<div class="f-tile"><h3>Sen · ${when(later)}</h3><strong>${esc(later.name)}</strong></div>`:'')
-    +weatherBox(over?null:t)
+    +(over?'':ideasToday(t,now))+weatherBox(over?null:t)
     +secHead(over?'Fäst något från resan':'Fäst något från i dag')+pinButtons(t)+pinGrid(t,over?pins(t):today)
     +(rest.length?secHead('Fler resor')+rest.map(x=>row(x,tripWhen(x,fmt))).join(''):'');
   hydrate(el);
+}
+function ideasToday(t,now){
+  const l=t.events.filter(e=>!e.date&&!e.done&&fitsDay(e,now.date)&&!/Har stängt/.test(hoursNote({...e,date:now.date},now))).sort((a,b)=>limited(b)-limited(a)).slice(0,3);
+  if(!l.length)return'';
+  return`<section class="f-box"><h3>Om ni har lust i dag</h3>${l.map(e=>`<div class="f-idea"><span><b>${esc(e.name)}</b>${limited(e)?`<small>${whenRuns(e)}</small>`:''}</span><a class="btn btn-sm" target="_blank" rel="noopener" href="${mapUrl(e,t)}">Visa vägen</a></div>`).join('')}</section>`;
 }
 // Kartan söker på avreseorten för tåg och flyg, annars på adressen
 function mapUrl(e,t){
@@ -626,7 +639,8 @@ const TRAVEL=['train','flight'];
 // Idé (ingen dag) → Inlagd (har en dag) → Fast (bokad eller bestämd)
 const evState=e=>!e.date?'idea':e.fixed?'fixed':'placed';
 const hm=x=>x.replace(/^0/,'').replace(':','.').replace('.00','');
-function hoursNote(e,now){ // krockar planen med öppettiden?
+function hoursNote(e,now){ // krockar planen med dagarna eller öppettiden?
+  if(e.date&&!fitsDay(e,e.date))return'Går inte den dagen';
   if(!e.open||!e.close)return'';
   const late=e.close<e.open; // stänger efter midnatt
   if(now&&e.date===now.date){
@@ -642,6 +656,8 @@ function evFacts(e,now){
   const warn=hoursNote(e,now),f=[];
   if(TRAVEL.includes(e.type)){if(e.from||e.to)f.push(esc([e.from,e.to].filter(Boolean).join(' → ')));if(e.number)f.push(`${e.type==='train'?'Tåg':'Flyg'} ${esc(e.number)}`);}
   else{if(e.type==='hotel'&&e.until&&e.date){const n=dayDiff(e.date,e.until);f.push(`${n} ${n===1?'natt':'nätter'}, till ${fmt(e.until)}`);}if(e.address)f.push(esc(e.address));if(e.open&&e.close)f.push(`Öppet ${hm(e.open)}–${hm(e.close)}${e.checked?`, kollat ${fmt(e.checked)}`:''}`);}
+  if(limited(e)&&!e.done)f.push(whenRuns(e));
+  if(e.tip)f.push(`Tipsat av ${esc(e.tip)}`);
   if(e.booking)f.push(`Bokning ${esc(e.booking)}`);
   return(f.length?`<div class="ev-facts">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(warn?`<div class="ev-warn"><i class="ti ti-clock"></i> ${warn}</div>`:'');
 }
@@ -848,17 +864,67 @@ function showDTab(tab,btn){
   document.querySelectorAll('.dtab').forEach(b=>{b.classList.toggle('active',b===btn);if(b===btn)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
   // Fliken sitter fast när man rullar: nytt innehåll börjar uppifrån
   const m=document.getElementById('main'),top=document.querySelector('.detail-hero').offsetHeight;if(m.scrollTop>top)m.scrollTop=top;
-  if(tab==='itinerary')renderItinerary();
+  if(tab==='itinerary'){document.getElementById('quick-msg').textContent='';renderItinerary();}
   if(tab==='checklist'){clEdit=null;clPick=false;clKinds=null;renderChecklist();}
   if(tab==='pins')renderPins();
   if(tab==='reflect')renderReflect();
 }
 
 // En idé får en dag direkt i listan
+// När går den? Veckodagar och period, och vilka av resans dagar det blir
+const WEEK=[1,2,3,4,5,6,0],DAYNAMES=['söndagar','måndagar','tisdagar','onsdagar','torsdagar','fredagar','lördagar'];
+const fitsDay=(e,d)=>!(e.days?.length&&!e.days.includes(new Date(d+'T12:00').getDay()))&&!(e.winFrom&&d<e.winFrom)&&!(e.winTo&&d>e.winTo);
+const limited=e=>!!(e.days?.length||e.winFrom||e.winTo);
+const tripDays=t=>t.from&&t.to?Array.from({length:Math.min(dayDiff(t.from,t.to)+1,60)},(_,i)=>addDays(t.from,i)):[];
+function whenRuns(e){
+  const f=[];
+  if(e.days?.length){
+    const on=WEEK.filter(d=>e.days.includes(d)),i=WEEK.indexOf(on[0]),run=on.length>2&&on.every((d,k)=>WEEK[i+k]===d);
+    f.push(on.length===1?`Bara ${DAYNAMES[on[0]]}`:run?`${WD[on[0]]}–${WD[on.at(-1)]}`:on.map(d=>WD[d]).join(', '));
+  }
+  if(e.winFrom&&e.winTo)f.push(`Pågår ${fmt(e.winFrom)} – ${fmt(e.winTo)}`);
+  else if(e.winFrom)f.push(`Börjar ${fmt(e.winFrom)}`);
+  else if(e.winTo)f.push(`Slutar ${fmt(e.winTo)}`);
+  const x=f.join(' · ');return x&&x[0].toUpperCase()+x.slice(1);
+}
+function dayFit(t,e){ // {ok,text}: passar idén resans dagar?
+  const all=tripDays(t);if(!all.length||!limited(e))return null;
+  const on=all.filter(d=>fitsDay(e,d));
+  if(on.length===all.length)return null;
+  if(on.length)return{ok:true,n:on.length,text:on.length<=3?`Passar ${on.map(d=>`${WD[new Date(d+'T12:00').getDay()]} ${fmt(d)}`).join(', ')}`:`Passar ${on.length} av ${all.length} dagar`};
+  return{ok:false,n:0,text:e.winTo&&e.winTo<all[0]?'Slutar innan ni kommer':e.winFrom&&e.winFrom>all.at(-1)?'Börjar när ni har åkt hem':'Passar ingen av era dagar'};
+}
+
+// Snabbfältet: en länk eller fri text blir en idé
+function quickAdd(){
+  const inp=document.getElementById('quick-in'),raw=inp.value.trim(),t=S.currentTrip;if(!raw){inp.focus();return;}
+  let link=(raw.match(/(https?:\/\/|www\.)\S+/i)||[''])[0].replace(/[),.]+$/,''),name=raw.replace(link,'').trim(),days=[],tip='';
+  if(/^www/i.test(link))link='https://'+link;
+  WEEK.forEach(d=>{const re=new RegExp(`[\\s,(]*(?:bara |endast |på )?${DAYNAMES[d]}\\)?`,'i');if(name&&re.test(name)&&name.replace(re,'').trim()){days.push(d);name=name.replace(re,'').replace(/\s+(och|&)\s*$/i,'').trim();}});
+  const m=name.match(/[\s,(]*(?:tips från|tipsat av|tips av)\s+([^,)]+)\)?/i);
+  if(m&&name.replace(m[0],'').trim()){tip=m[1].trim();name=name.replace(m[0],'').trim();}
+  name=name.replace(/^[\s,:–-]+|[\s,:–-]+$/g,'');
+  if(!name)name=linkName(link);
+  const type=guessType(name+' '+link);
+  t.events.push({id:nid(),type,name,date:'',time:'',link,note:'',fixed:false,days,tip});
+  save();inp.value='';renderItinerary();inp.focus();
+  document.getElementById('quick-msg').textContent=`${name} är sparad som idé.`;
+}
+function linkName(link){
+  try{
+    if(/goo\.gl|maps\.apple|google\.[a-z.]+\/maps/i.test(link))return decodeURIComponent((link.match(/\/place\/([^/@?]+)/)||[])[1]||'').replace(/\+/g,' ')||'Plats på kartan';
+    const u=new URL(link),host=u.hostname.replace(/^www\./,''),slug=decodeURIComponent(u.pathname.split('/').filter(x=>/[a-zåäö]{3}/i.test(x)).pop()||'').replace(/\.\w{2,5}$/,'').replace(/[-_+]+/g,' ').trim();
+    return slug&&slug.length<60&&!/^(index|home|start|sv|en|place|maps|search)$/i.test(slug)?slug[0].toUpperCase()+slug.slice(1):host;
+  }catch(e){return link;}
+}
+function guessType(x){
+  return/restaurang|restaurant|krog|pub\b|\bbar\b|café|\bcafe|bageri|bistro|thefork|opentable/i.test(x)?'food':/hotell?\b|hostel|vandrarhem|airbnb|booking\.com/i.test(x)?'hotel':/marknad|market|butik|loppis|\bshop/i.test(x)?'shopping':'activity';
+}
+
 function dayPicker(t,e){
   if(!t.from||!t.to)return'';
   const n=Math.min(dayDiff(t.from,t.to)+1,60),o=[];
-  for(let i=0;i<n;i++){const d=addDays(t.from,i);o.push(`<option value="${d}">Dag ${i+1}, ${WD[new Date(d+'T12:00').getDay()]} ${fmt(d)}</option>`);}
+  for(let i=0;i<n;i++){const d=addDays(t.from,i);o.push(`<option value="${d}">Dag ${i+1}, ${WD[new Date(d+'T12:00').getDay()]} ${fmt(d)}${fitsDay(e,d)?'':' (går inte)'}</option>`);}
   return`<select class="form-input ev-day" aria-label="Lägg ${esc(e.name)} på en dag" onchange="placeIdea(${e.id},this.value)"><option value="">Lägg på en dag</option>${o.join('')}</select>`;
 }
 const WD=['sön','mån','tis','ons','tors','fre','lör'];
@@ -945,8 +1011,11 @@ function getEventStatus(ev, simNow){
   return 'future';
 }
 
+function fitChip(t,e){const f=dayFit(t,e);return f?`<div class="ev-warn ${f.ok?'fits':''}"><i class="ti ti-${f.ok?'calendar-check':'calendar-x'}"></i> ${f.text}</div>`:'';}
 function renderItinerary(){
   const t=S.currentTrip;
+  document.getElementById('quick').classList.toggle('hidden',t.phase==='past');
+  document.getElementById('itin-label').textContent=t.phase==='dream'?'Idéer':'Händelser';
   const el=document.getElementById('itin-days');
   if(!t.events.length){el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><h3>Tomt än så länge</h3><p>Lägg till det du hittar. Bara namnet behövs.</p></div>`;return;}
   const simNow=getLocalNow();
@@ -957,14 +1026,16 @@ function renderItinerary(){
   const nextEv=t.phase==='now'&&allSorted.find(e=>getEventStatus(e,simNow)==='future');
 
   el.innerHTML=Object.keys(byDate).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)).map(date=>{
-    const evs=byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    // Idéer: det som bara går vissa dagar först, sedan det nyaste
+    const pri=e=>{const f=dayFit(t,e);return f?f.ok?f.n:90:80;};
+    const evs=date?byDate[date].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')):byDate[date].sort((a,b)=>pri(a)-pri(b)||b.id-a.id);
     const dayRows=evs.map((e,i)=>{
       const status=t.phase==='now'&&e.date?getEventStatus(e,simNow):'future';
       const isNext=nextEv&&e.id===nextEv.id;
       const cardClass=status==='past'?'is-past':isNext?'is-next':status==='active'?'is-active':'';
       const dotClass=status==='past'?'f':isNext?'next':i===0?'f':'';
       const linkHtml=/^https?:/i.test(e.link||'')?`<a class="link-btn" href="${esc(e.link)}" target="_blank" rel="noopener"><i class="ti ti-external-link" style="font-size:11px"></i> Öppna hemsida</a>`:'';
-      return`<div class="ev-row">
+      return`<div class="ev-row ${e.date?'':'idea'}">
         <div class="ev-time">${e.time||'–'}</div>
         <div class="ev-spine">
           <div class="ev-dot ${dotClass}"></div>
@@ -975,7 +1046,7 @@ function renderItinerary(){
           <div class="ev-body">
             <div class="ev-name">${esc(e.name)}</div>
             ${evState(e)==='fixed'?'<span class="ev-fast">Fast</span>':e.book==='todo'?'<span class="ev-fast ev-todo">Behöver bokas</span>':''}
-            ${evFacts(e)}
+            ${evFacts(e)}${!e.date?fitChip(t,e):''}
             ${e.note?`<div class="ev-note">${esc(e.note)}</div>`:''}
             ${linkHtml}
           </div>
@@ -984,7 +1055,7 @@ function renderItinerary(){
         </div>
       </div>`;
     }).join('');
-    return`<div class="day-label">${date?fmt(date):'Idéer, utan dag'}</div>${dayRows}`;
+    return`<div class="day-label">${date?`${WD[new Date(date+'T12:00').getDay()]} ${fmt(date)}`:t.phase==='dream'?'Utan dag':'Idéer, utan dag'}</div>${dayRows}`;
   }).join('');
 }
 
@@ -1220,7 +1291,7 @@ function deleteTrip(){
   S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('trip');showView(S.back&&S.back!=='detail'?S.back:'home');
 }
 
-const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note','until'];
+const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note','until','winFrom','winTo','tip'];
 const evEl=k=>document.getElementById('ev-'+k);
 function evKind(){document.getElementById('modal-event').dataset.kind=TRAVEL.includes(S.evType)?'travel':S.evType==='hotel'?'hotel':'place';}
 function openEvent(id){
@@ -1232,7 +1303,7 @@ function openEvent(id){
   document.getElementById('ev-bookby-box').innerHTML=duePicker('ev-bookby',e?.bookBy||'d:21');evBook();
   if(!e&&S.currentTrip.phase!=='dream')evEl('date').value=S.currentTrip.from||'';
   document.getElementById('ev-title').textContent=e?'Ändra':S.currentTrip.phase==='dream'?'Ny idé':'Lägg till';
-  document.getElementById('ev-more').open=!!e&&['from','to','number','address','open','close','booking','until'].some(k=>e[k]);
+  document.getElementById('ev-more').open=!!e&&['from','to','number','address','open','close','booking','until','winFrom','winTo','tip'].some(k=>e[k])||!!e?.days?.length;S.evDays=[...(e?.days||[])];renderEvDays();
   document.getElementById('ev-del').classList.toggle('hidden',!e);
   openModal('event');
 }
@@ -1240,6 +1311,10 @@ function saveEvent(){
   const v={type:S.evType,fixed:evEl('fixed').checked};EV_FIELDS.forEach(k=>v[k]=evEl(k).value.trim());
   if(!v.name){evEl('name').focus();return;}
   if(v.fixed&&!v.date){alert('Något som är fast behöver ett datum.');evEl('date').focus();return;}
+  const isPlace=!TRAVEL.includes(v.type)&&v.type!=='hotel';
+  if(!isPlace)v.winFrom=v.winTo='';
+  if(v.winFrom&&v.winTo&&v.winTo<v.winFrom){alert('Perioden slutar innan den börjar. Kolla datumen.');return;}
+  v.days=isPlace&&S.evDays.length<7?[...S.evDays]:[];
   if(v.until&&(v.type!=='hotel'||v.until<=v.date))v.until='';
   if(v.link&&!/^https?:\/\//i.test(v.link))v.link='https://'+v.link;
   const e=S.editEvent;
@@ -1252,6 +1327,8 @@ function saveEvent(){
   if(e)Object.assign(e,v);else S.currentTrip.events.push({id:Date.now(),...v});
   save();closeModal('event');renderItinerary();renderChecklist();
 }
+function renderEvDays(){document.getElementById('ev-days').innerHTML=WEEK.map(d=>`<button type="button" class="opt-pill" aria-pressed="${S.evDays.includes(d)}" onclick="toggleEvDay(${d})">${WD[d]}</button>`).join('');document.querySelectorAll('#ev-days [aria-pressed=true]').forEach(b=>b.classList.add('sel'));}
+function toggleEvDay(d){S.evDays=S.evDays.includes(d)?S.evDays.filter(x=>x!==d):[...S.evDays,d];renderEvDays();}
 function evBook(){
   document.getElementById('ev-bookwrap').classList.toggle('hidden',evEl('fixed').checked);
   document.getElementById('ev-bookby-row').classList.toggle('hidden',!evEl('tobook').checked);

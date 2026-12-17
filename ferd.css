@@ -306,6 +306,24 @@ select.form-input{appearance:none;-webkit-appearance:none;min-height:44px;backgr
 .ev-card{flex-wrap:wrap}.ev-body{flex:1 1 0}
 .ev-day{order:9;flex:1 0 100%;width:100%}
 
+#main{overflow-x:hidden}
+/* Snabbfältet och dagar som passar */
+.quick{display:flex;margin-bottom:4px;border:3px solid var(--ferd-ink);background:var(--ferd-surface);box-shadow:3px 3px 0 var(--ferd-ink);width:calc(100% - 3px)}
+.quick .add-input{flex:1;border:0;min-height:48px;background:none}
+.quick:focus-within{outline:3px solid var(--ferd-accent);outline-offset:0}
+.quick .add-input:focus{outline:0;box-shadow:none}
+.quick .btn{flex:none;width:52px;padding:0;border:0;border-left:3px solid var(--ferd-ink);box-shadow:none;display:grid;place-items:center;font-size:22px}
+.quick-msg{min-height:20px;margin:6px 0 10px;font-size:13.5px}
+.ev-warn.fits{background:var(--ferd-surface)}
+.f-idea{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid var(--ferd-ink)}
+.f-idea:first-of-type{border-top:0}
+.f-idea b{font-family:var(--font-ui);font-size:16px;line-height:1.25}.f-idea small{display:block;font-size:13px}.f-idea .btn{flex:none}
+
+.ev-row.idea .ev-time,.ev-row.idea .ev-spine{display:none}
+.ev-row.idea .ev-card{flex:1;margin-left:0}
+.ev-body{overflow-wrap:break-word;hyphens:auto}
+a.btn{text-decoration:none}
+
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}
 .topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}
