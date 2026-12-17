@@ -267,6 +267,34 @@ img.scene{object-fit:cover}
 .testbar button{min-height:44px;padding:0 20px;border:0;background:none;color:var(--ferd-accent);font-family:var(--font-mono);font-weight:700;font-size:13px;cursor:pointer}
 @media (pointer:coarse){.form-input,.add-input,.reflect-textarea{font-size:16px}}
 
+.ev-fast.ev-todo{background:var(--ferd-note)}
+/* Checklistan */
+.cl-section{margin-bottom:34px}
+.cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cl-head h3{display:flex;align-items:center;gap:8px;font-family:var(--font-ui);font-weight:700;font-size:20px}
+.cl-head span{font-family:var(--font-mono);font-weight:700;font-size:12px}
+.cl-grp{font-family:var(--font-mono);font-weight:700;font-size:12px;margin:14px 0 6px}
+.cl-item,.cl-item:hover{cursor:default;align-items:flex-start;padding:11px 10px}
+.cl-item input[type=checkbox]{width:22px;height:22px}
+.cl-txt{flex:1;min-width:0}
+.cl-item label{display:block;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.cl-due{display:inline-block;font-size:13px;line-height:1.4}
+.cl-due.soon{background:var(--ferd-note);border:2px solid var(--ferd-ink);padding:0 7px;margin-top:4px;font-weight:700}
+.cl-help summary{min-height:32px;display:flex;align-items:center;width:max-content;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.cl-help summary::-webkit-details-marker{display:none}
+.cl-help p{font-size:13.5px;line-height:1.5;margin:2px 0 4px}
+.cl-item.cl-editing{flex-direction:column;align-items:stretch;gap:9px}
+.cl-btns{display:flex;justify-content:space-between;gap:10px}
+.cl-start{border:2px dashed var(--ferd-ink);padding:13px;margin-bottom:12px;font-size:15px}
+.cl-start .opt-pills{margin:9px 0 14px}
+.cl-start .btn:disabled{opacity:.6}
+.cl-more{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.due{display:flex;gap:8px}.due>*{min-width:0;flex:1}
+select.form-input{appearance:none;-webkit-appearance:none;min-height:44px;background-image:linear-gradient(45deg,transparent 50%,#141414 50%),linear-gradient(-45deg,transparent 50%,#141414 50%);background-size:7px 7px;background-position:right 19px center,right 12px center;background-repeat:no-repeat}
+.f-todo small,.f-soonrow small{display:block;font-size:13px;color:var(--ink2)}
+.f-soonrow{display:block;width:100%;min-height:44px;padding:7px 0;border:0;background:none;text-align:left;font:inherit;font-size:15px;color:var(--ferd-ink);cursor:pointer}
+.f-soon{background:var(--ferd-note)}
+
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}
 .topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}
