@@ -1,0 +1,16 @@
+# Netlify används bara för att testa. Den riktiga appen ligger på GitHub Pages.
+[build]
+  publish = "."
+  # main byggs inte här, så att vanliga pushar inte drar krediter
+  ignore = "test \"$CONTEXT\" = production"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
