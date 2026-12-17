@@ -324,6 +324,9 @@ select.form-input{appearance:none;-webkit-appearance:none;min-height:44px;backgr
 .ev-body{overflow-wrap:break-word;hyphens:auto}
 a.btn{text-decoration:none}
 
+.cl-mine{margin:10px 0;font-size:14px;line-height:1.45}.cl-mine:empty{display:none}
+.cl-editing select{margin-bottom:10px}
+
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}
 .topbar-link.on{text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:4px;text-underline-offset:4px}

@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=10">
+<link rel="stylesheet" href="ferd.css?v=11">
 </head>
 <body>
 <div class="app">
@@ -367,7 +367,7 @@ const TYPE_LABEL={train:'Tåg',hotel:'Boende',activity:'Aktivitet',food:'Mat',fl
 const TYPE_ICON={train:'train',hotel:'bed',activity:'masks-theater',food:'tools-kitchen-2',flight:'plane',shopping:'shopping-bag',vibes:'hand-two-fingers'};
 const typeIcon=t=>`<span class="ev-ico t-${t}" role="img" aria-label="${TYPE_LABEL[t]||'Händelse'}"><i class="ti ti-${TYPE_ICON[t]||'point'}"></i></span>`;
 
-let S={
+let S={packMem:{},
   tripPhase:'dream', tripMood:'', evType:'train', currentTrip:null,
   trips:[
     // Umeå – pågår
@@ -865,7 +865,7 @@ function showDTab(tab,btn){
   // Fliken sitter fast när man rullar: nytt innehåll börjar uppifrån
   const m=document.getElementById('main'),top=document.querySelector('.detail-hero').offsetHeight;if(m.scrollTop>top)m.scrollTop=top;
   if(tab==='itinerary'){document.getElementById('quick-msg').textContent='';renderItinerary();}
-  if(tab==='checklist'){clEdit=null;clPick=false;clKinds=null;renderChecklist();}
+  if(tab==='checklist'){clEdit=null;clPick=false;clKinds=null;clMsg='';renderChecklist();}
   if(tab==='pins')renderPins();
   if(tab==='reflect')renderReflect();
 }
@@ -1065,7 +1065,7 @@ const CATS={
   pack:{title:'Packa',icon:'briefcase',ph:'Lägg till sak'},
   go:{title:'Innan du går',icon:'door-exit',ph:'T.ex. vattna blommorna'}
 };
-let clEdit=null,clPick=false,clKinds=null,lastId=0; // raden som ändras, grundlistans väljare
+let clEdit=null,clPick=false,clKinds=null,lastId=0;let clMsg=''; // raden som ändras, grundlistans väljare
 const nid=()=>lastId=Math.max(Date.now(),lastId+1);
 
 // Sista datum: '' | 'd:21' (dagar före) | '2027-07-29'
@@ -1097,13 +1097,14 @@ function clRows(t,cat){
 
 // ── Grundlistorna ────────────────────────────────────────────────────
 const KINDS={
-  stad:['Stad',['Bekväma skor','Liten dagväska','Paraply','Något finare för kvällen']],
-  skidor:['Skidor',['Underställ','Skidjacka och skidbyxor','Varm mellantröja','Skidstrumpor','Handskar eller vantar','Mössa och buff','Hjälm','Skidglasögon','Solkräm och cerat','Pjäxor, skidor och stavar (eller hyr)']],
+  stad:['Stad',['Bekväma skor','Liten dagväska','Paraply','Något finare för kvällen','Solglasögon','Vattenflaska','Tygpåse till tvätt och fynd']],
+  skidor:['Utförsskidor',['Underställ','Skidjacka och skidbyxor','Varm mellantröja','Skidstrumpor','Handskar eller vantar','Mössa och buff','Hjälm','Skidglasögon','Solkräm och cerat','Pjäxor, skidor och stavar (eller hyr)','Inneskor']],
+  turskidor:['Turskidor',['Turskidor och turpjäxor','Stavar med stora trugor','Stighudar','Valla och kork (om skidorna behöver vallas)','Ryggsäck med höftbälte, 35–50 liter','Sittunderlag','Pannlampa','Karta och kompass','Första hjälpen','Vindsäck','Spade','Skavsårstejp','Solkräm och cerat','Underställ','Varm mellantröja','Skaljacka och skalbyxor','Förstärkningsjacka','Mössa och buff','Skidstrumpor, två par','Handskar eller vantar, två par','Solglasögon och skidglasögon','Termos, vattenflaska och kåsa','Matsäck och något med energi','Toalettpapper och soppåse','Inneskor']],
   sol:['Sol och bad',['Badkläder','Solkräm','Solglasögon','Keps eller hatt','Sandaler','Badhandduk','Myggmedel']],
   vandring:['Vandring',['Vandringskängor','Skalkläder','Ullstrumpor','Varm tröja','Mössa och vantar','Vattenflaska','Skavsårsplåster','Första hjälpen','Karta och kompass','Pannlampa']],
   camping:['Camping',['Tält','Sovsäck','Liggunderlag','Kök och bränsle','Tändare','Kastrull, tallrik och bestick','Diskborste och diskmedel','Pannlampa','Myggmedel','Vattendunk','Soppåsar','Toalettpapper och spade']]
 };
-const PACK_BASE=[['Kläder',['Underkläder och strumpor','Tröjor','Byxor','Sovkläder','Regnjacka']],['Necessär',['Tandborste och tandkräm','Deodorant','Schampo och tvål','Mediciner','Plåster']],['Teknik',['Laddare till telefonen','Powerbank','Hörlurar']]];
+const PACK_BASE=[['Kläder',['Underkläder och strumpor','Tröjor','Byxor','Sovkläder','Regnjacka']],['Necessär',['Tandborste och tandkräm','Deodorant','Schampo och tvål','Mediciner','Plåster','Glasögon eller linser']],['Teknik',['Laddare till telefonen','Powerbank','Hörlurar']]];
 const REGIONS=[ // första träffen gäller
   ['uk',/storbritannien|england|skottland|wales|nordirland|belfast|london|edinburgh|glasgow|manchester|liverpool/i],
   ['se',/sverige|umeå|stockholm|göteborg|malmö|gotland|öland|åre|sälen|kiruna|abisko|uppsala/i],
@@ -1111,22 +1112,54 @@ const REGIONS=[ // första träffen gäller
   ['eu',/belgien|bulgarien|cypern|estland|frankrike|grekland|irland|italien|kroatien|lettland|litauen|luxemburg|malta|nederländerna|polen|portugal|rumänien|slovakien|slovenien|spanien|tjeckien|tyskland|ungern|österrike|schweiz|liechtenstein|sicilien|azorerna|madeira|mallorca|kreta|paris|berlin|rom(,|$)|lissabon|trieste|barcelona|dublin|amsterdam|prag|wien/i]
 ];
 const region=t=>REGIONS.find(x=>x[1].test(t.dest))?.[0]||(country(t)?'world':'unknown');
-const defaultKind=t=>t.kinds||[/alp|skid|åre(,|$)|sälen/i.test(t.dest)?'skidor':{varme:'sol',fjall:'vandring'}[moodKey(t)]||'stad'];
+const defaultKind=t=>t.kinds||[/turskid|topptur/i.test(t.dest)?'turskidor':/alp|skid|åre(,|$)|sälen/i.test(t.dest)?'skidor':{varme:'sol',fjall:'vandring'}[moodKey(t)]||'stad'];
 const ID_TEXT={se:'Id-handling',norden:'Pass eller nationellt id-kort',eu:'Pass eller nationellt id-kort',uk:'Pass (id-kort räcker inte)',world:'Pass',unknown:'Pass eller id-kort, kolla vad som krävs'};
+// ── Packminnet: egna saker följer med till nästa resa av samma slag eller till samma plats ──
+const MINE='Mina saker',low=x=>x.toLowerCase();
+const tripKinds=t=>(t===S.currentTrip&&clKinds)||defaultKind(t);
+const memKeys=t=>[...tripKinds(t).map(k=>'k:'+k),'p:'+low(place(t))];
+const packOwn=t=>{const seen=new Set();return memKeys(t).flatMap(k=>S.packMem[k]?.own||[]).filter(x=>!seen.has(low(x))&&seen.add(low(x)));};
+const isMine=x=>!x.grp||x.grp===MINE;
+const inBase=text=>(S.packBase||[]).some(x=>low(x.text)===low(text));
+const andList=l=>l.length>1?`${l.slice(0,-1).join(', ')} och ${l.at(-1)}`:l[0]||'';
+const memLabel=t=>`${andList(tripKinds(t).map(k=>low(KINDS[k][0])))||'liknande resor'} eller ${place(t)}`;
+function remember(t,text){
+  if(t.test)return;
+  memKeys(t).forEach(k=>{const m=S.packMem[k]??={own:[],skip:[]};m.skip=m.skip.filter(x=>low(x)!==low(text));if(!m.own.some(x=>low(x)===low(text)))m.own.push(text);});
+}
+function forget(t,text,std){ // std: en rad ur grundlistorna, föreslå den inte igen
+  if(t.test)return;
+  memKeys(t).forEach(k=>{
+    const m=S.packMem[k]??={own:[],skip:[]};m.own=m.own.filter(x=>low(x)!==low(text));
+    if(std&&k[0]==='k'&&!m.skip.some(x=>low(x)===low(text)))m.skip.push(text);
+  });
+}
+function setBase(text,on){
+  if(on===inBase(text))return;
+  const b=S.packBase||PACK_BASE.flatMap(([grp,l])=>l.map(x=>({text:x,grp})));
+  S.packBase=on?[...b,{text,grp:MINE}]:b.filter(x=>low(x.text)!==low(text));
+}
 function suggest(t,cat){
   const g=region(t),kinds=clKinds||defaultKind(t),out=[],add=(text,o={})=>out.push({cat,text,...o});
   if(cat==='pack'){
     const doc={grp:'Handlingar'};
-    add(ID_TEXT[g],doc);add('Betalkort',doc);add('Biljetter och bokningar',doc);
+    add(ID_TEXT[g],doc);add('Betalkort',doc);add('Reservkort',doc);add('Biljetter och bokningar',doc);
+    if(g!=='se')add('Försäkringsuppgifter',doc);
     if(g==='eu')add('EU-kort för sjukvård',doc);
     (S.packBase||PACK_BASE.flatMap(([grp,l])=>l.map(text=>({text,grp})))).forEach(x=>add(x.text,{grp:x.grp}));
-    if(['uk','world'].includes(g)||/irland|malta|cypern|dublin/i.test(t.dest))add('Reseadapter',{grp:'Teknik'});
+    const brit=g==='uk'||/irland|malta|cypern|dublin/i.test(t.dest);
+    if((brit||g==='world')&&!t.list.some(x=>/^Reseadapter/.test(x.text)))add(brit?'Reseadapter för brittiska uttag':'Reseadapter',{grp:'Teknik'});
     if(t.events.some(e=>/nattåg/i.test(e.name)))['Öronproppar','Ögonmask'].forEach(x=>add(x,{grp:'Nattåg'}));
     kinds.forEach(k=>KINDS[k][1].forEach(x=>add(x,{grp:KINDS[k][0]})));
+    const m=+(t.from||'').slice(5,7);
+    if(m&&kinds.includes('stad')&&['uk','se','norden','eu'].includes(g))[11,12,1,2,3].includes(m)?add('Mössa, halsduk och vantar',{grp:'Stad'}):m>4&&m<10&&add('Något lätt över axlarna på kvällen',{grp:'Stad'});
+    // Det du själv har lagt till eller strukit på liknande resor
+    const skip=new Set(memKeys(t).flatMap(k=>S.packMem[k]?.skip||[]).map(low)),own=packOwn(t);
+    out.splice(0,out.length,...own.map(text=>({cat,text,grp:MINE})),...out.filter(x=>!skip.has(low(x.text))));
   }
   if(cat==='book'){
     if(!t.events.some(e=>TRAVEL.includes(e.type)))add('Boka resan dit och hem',{due:'d:60'});
-    if(!t.events.some(e=>e.type==='hotel')&&!kinds.includes('camping'))add('Boka boende',{due:'d:60'});
+    if(!t.events.some(e=>e.type==='hotel')&&!kinds.includes('camping'))add(kinds.includes('turskidor')?'Boka stuga eller fjällstation':'Boka boende',{due:'d:60'});
     if(g!=='se')add(['norden','eu'].includes(g)?'Kolla att pass eller id-kort gäller':'Kolla att passet gäller',{due:'d:90'});
     if(g==='uk')add('Ansök om ETA, inresetillståndet',{due:'d:30',help:'eta'});
     if(['world','unknown'].includes(g))add('Kolla visum och vaccinationer',{due:'d:90'});
@@ -1136,6 +1169,7 @@ function suggest(t,cat){
   }
   if(cat==='go'){
     add(`Ladda ner offlinekarta över ${place(t)}`,{due:'d:3',help:'karta'});
+    if(kinds.includes('turskidor')){add('Kolla fjällväder och lavinprognos',{due:'d:1'});add('Berätta för någon vart ni åker och när ni är tillbaka',{due:'d:1'});}
     add('Ladda ner biljetterna i telefonen',{due:'d:1'});
     ['Ladda telefon och powerbank','Töm kylen och släng soporna','Stäng fönster och spis','Nycklar, plånbok och telefon'].forEach(x=>add(x));
   }
@@ -1146,12 +1180,13 @@ function addSuggested(cat){
   const t=S.currentTrip;
   if(cat==='pack'){t.kinds=clKinds||defaultKind(t);clKinds=null;clPick=false;}
   suggest(t,cat).forEach(x=>t.list.push({id:nid(),done:false,...x}));
+  if(cat==='pack')t.list.filter(x=>x.cat==='pack'&&x.keep).forEach(x=>remember(t,x.text));
   save();renderChecklist();
 }
 function pickKind(k){clKinds=[...(clKinds||defaultKind(S.currentTrip))];clKinds=clKinds.includes(k)?clKinds.filter(x=>x!==k):[...clKinds,k];renderChecklist();}
 // Min grund: det som inte hör till resmålet eller typen av resa
 function savePackBase(){
-  const kinds=Object.values(KINDS).map(k=>k[0]),base=S.currentTrip.list.filter(x=>x.cat==='pack'&&!['Handlingar','Nattåg',...kinds].includes(x.grp)&&x.text!=='Reseadapter').map(({text,grp})=>({text,grp}));
+  const kinds=Object.values(KINDS).map(k=>k[0]),base=S.currentTrip.list.filter(x=>x.cat==='pack'&&!['Handlingar','Nattåg',...kinds].includes(x.grp)&&!/^Reseadapter/.test(x.text)&&(x.grp!==MINE||inBase(x.text))).map(({text,grp})=>({text,grp}));
   if(!base.length){alert('Lägg till något i packlistan först.');return;}
   if(!confirm(`Spara ${base.length} saker som din grund? Nya packlistor börjar från dem.`))return;
   S.packBase=base;save();renderChecklist();
@@ -1163,8 +1198,12 @@ function mapHelp(t){
 }
 const HELP={karta:t=>['Så gör du',mapHelp(t)],eta:()=>['Vad är det?','Svenska medborgare behöver ETA och giltigt pass för att resa in i Storbritannien, även till Nordirland. Sök bara via den brittiska statens egen app eller webbplats, gov.uk.']};
 
+function keepPicker(t,x){
+  const v=inBase(x.text)?'all':packOwn(t).some(y=>low(y)===low(x.text))?'like':'once';
+  return`<label class="form-label" for="cl-keep">Ta med nästa gång</label><select class="form-input" id="cl-keep">${[['like','När jag packar för '+memLabel(t)],['all','På alla resor'],['once','Bara den här resan']].map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+}
 function clRow(x,t){
-  if(clEdit===x.id&&!x.ev)return`<div class="cl-item cl-editing"><input class="add-input" id="cl-in" aria-label="Ändra raden" value="${esc(x.text)}" onkeydown="if(event.key==='Enter')saveCheck()">${x.cat==='pack'?'':duePicker('cl-due',x.due||'')}<div class="cl-btns"><button class="btn btn-sm" onclick="removeCheck()"><i class="ti ti-trash"></i> Ta bort</button><button class="btn btn-sm btn-acid" onclick="saveCheck()">Spara</button></div></div>`;
+  if(clEdit===x.id&&!x.ev)return`<div class="cl-item cl-editing"><input class="add-input" id="cl-in" aria-label="Ändra raden" value="${esc(x.text)}" onkeydown="if(event.key==='Enter')saveCheck()">${x.cat!=='pack'?duePicker('cl-due',x.due||''):isMine(x)?keepPicker(t,x):''}<div class="cl-btns"><button class="btn btn-sm" onclick="removeCheck()"><i class="ti ti-trash"></i> Ta bort</button><button class="btn btn-sm btn-acid" onclick="saveCheck()">Spara</button></div></div>`;
   const due=dueText(x),n=x.date?dayDiff(getLocalNow().date,x.date):99,h=HELP[x.help]?.(t);
   return`<div class="cl-item ${x.done?'done':''}">
     <input type="checkbox" id="ci-${x.id}" ${x.done?'checked':''} onchange="toggleRow(${t.id},${x.id},${!!x.ev})">
@@ -1179,27 +1218,31 @@ function renderChecklist(){
     let body=rows.map(x=>clRow(x,t)).join('');
     if(cat==='pack'){
       const g={};rows.forEach(x=>(g[x.grp||'Övrigt']??=[]).push(x));
-      const keys=Object.keys(g).sort((a,b)=>(a==='Övrigt')-(b==='Övrigt'));
+      const keys=Object.keys(g).sort((a,b)=>(a==='Övrigt')-(b==='Övrigt')||(b===MINE)-(a===MINE));
       body=keys.map(k=>(keys.length>1?`<h4 class="cl-grp">${esc(k)}</h4>`:'')+g[k].map(x=>clRow(x,t)).join('')).join('');
     }
     let more='';
     if(cat==='pack'&&(!rows.length||clPick)){
-      const on=clKinds||defaultKind(t);
-      more=`<div class="cl-start"><b>Vad är det för resa?</b><div class="opt-pills">${Object.entries(KINDS).map(([k,[l]])=>`<button class="opt-pill ${on.includes(k)?'sel':''}" aria-pressed="${on.includes(k)}" onclick="pickKind('${k}')">${l}</button>`).join('')}</div><button class="btn btn-acid" onclick="addSuggested('pack')" ${left?'':'disabled'}>${left?`Lägg till ${left} saker`:'Allt finns redan i listan'}</button></div>`;
+      const on=clKinds||defaultKind(t),mine=suggest(t,'pack').filter(x=>x.grp===MINE).map(x=>x.text);
+      more=`<div class="cl-start"><b>Vad är det för resa?</b><div class="opt-pills">${Object.entries(KINDS).map(([k,[l]])=>`<button class="opt-pill ${on.includes(k)?'sel':''}" aria-pressed="${on.includes(k)}" onclick="pickKind('${k}')">${l}</button>`).join('')}</div>${mine.length?`<p class="cl-mine"><b>Från dina tidigare resor:</b> ${esc(andList(mine))}</p>`:''}<button class="btn btn-acid" onclick="addSuggested('pack')" ${left?'':'disabled'}>${left?`Lägg till ${left} saker`:'Allt finns redan i listan'}</button></div>`;
     }else if(cat==='pack')more=`<div class="cl-more"><button class="f-more" onclick="clPick=true;renderChecklist()">Fler förslag</button><button class="f-more" onclick="savePackBase()">Spara som min grund</button></div>`;
     else if(left)more=rows.length?`<div class="cl-more"><button class="f-more" onclick="addSuggested('${cat}')">Lägg till ${left} förslag</button></div>`:`<div class="cl-start"><button class="btn btn-acid" onclick="addSuggested('${cat}')">Hämta ${left} förslag</button></div>`;
-    return`<section class="cl-section"><div class="cl-head"><h3><i class="ti ti-${c.icon}" aria-hidden="true"></i> ${c.title}</h3>${rows.length?`<span>${done} av ${rows.length}</span>`:''}</div>${body}${more}
-      <div class="add-row"><input class="add-input" id="in-${cat}" aria-label="Lägg till i ${c.title}" placeholder="${c.ph}" onkeydown="if(event.key==='Enter')addCheck('${cat}')"><button class="btn btn-sm" onclick="addCheck('${cat}')">Lägg till</button></div></section>`;
+    return`<section class="cl-section"><div class="cl-head"><h3><i class="ti ti-${c.icon}" aria-hidden="true"></i> ${c.title}</h3>${rows.length?`<span>${done} av ${rows.length}</span>`:''}</div>${body}${more}${cat==='pack'&&t.phase==='past'?'<p class="cl-mine">Saknade du något? Skriv det här, så finns det med nästa gång.</p>':''}
+      <div class="add-row"><input class="add-input" id="in-${cat}" aria-label="Lägg till i ${c.title}" placeholder="${c.ph}" onkeydown="if(event.key==='Enter')addCheck('${cat}')"><button class="btn btn-sm" onclick="addCheck('${cat}')">Lägg till</button></div>${cat==='pack'?`<p class="cl-mine" role="status">${esc(clMsg)}</p>`:''}</section>`;
   }).join('');
 }
 function editCheck(id){clEdit=id;renderChecklist();document.getElementById('cl-in').focus();}
 function saveCheck(){
-  const x=S.currentTrip.list.find(x=>x.id===clEdit),v=document.getElementById('cl-in').value.trim();
+  const t=S.currentTrip,x=t.list.find(x=>x.id===clEdit),v=document.getElementById('cl-in').value.trim(),keep=document.getElementById('cl-keep')?.value;
   if(!v)return removeCheck();
+  if(x.cat==='pack'&&!t.test){
+    if(keep){forget(t,x.text);setBase(x.text,false);if(keep==='like')remember(t,v);if(keep==='all')setBase(v,true);x.keep=keep==='like';}
+    else if(low(v)!==low(x.text)){forget(t,x.text,true);remember(t,v);x.grp=MINE;x.keep=true;}
+  }
   x.text=v;if(x.cat!=='pack')x.due=readDue('cl-due');
   clEdit=null;save();renderChecklist();
 }
-function removeCheck(){const t=S.currentTrip;t.list=t.list.filter(x=>x.id!==clEdit);clEdit=null;save();renderChecklist();}
+function removeCheck(){const t=S.currentTrip,x=t.list.find(x=>x.id===clEdit);clMsg='';if(x?.cat==='pack'){forget(t,x.text,!isMine(x));if(!t.test)clMsg=`${x.text} är borttagen och föreslås inte nästa gång. Ångrar du dig skriver du in den igen.`;}t.list=t.list.filter(x=>x.id!==clEdit);clEdit=null;save();renderChecklist();}
 function toggleRow(tid,id,ev){
   const t=S.trips.find(x=>x.id===tid),x=(ev?t.events:t.list).find(x=>x.id===id);
   if(!ev)x.done=!x.done;
@@ -1216,7 +1259,10 @@ function toggleRow(tid,id,ev){
 function addCheck(cat){
   const inp=document.getElementById('in-'+cat),v=inp.value.trim();
   if(!v)return;
-  S.currentTrip.list.push({id:nid(),cat,text:v,done:false});save();renderChecklist();
+  const t=S.currentTrip,pack=cat==='pack';
+  t.list.push({id:nid(),cat,text:v,done:false,...(pack?{grp:MINE,keep:true}:{})});
+  if(pack&&!t.test){remember(t,v);clMsg=`${v} kommer med nästa gång du packar för ${memLabel(t)}.`;}
+  save();renderChecklist();
   document.getElementById('in-'+cat).focus();
 }
 
@@ -1373,7 +1419,7 @@ function renderTestbar(){
 }
 
 // ── Lagring: allt sparas lokalt i IndexedDB ──────────────────────────
-const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=5;
+const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=6;
 let _db=null, lastSaved=null, persistState='unknown';
 function idb(){
   if(!_db)_db=new Promise((res,rej)=>{
@@ -1393,7 +1439,7 @@ async function idbSet(k,v){
   return new Promise((res,rej)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});
 }
 // Bara resor och önskningar sparas – filter, öppen resa m.m. är UI-tillstånd
-function snapshot(){return{version:DATA_VERSION,savedAt:new Date().toISOString(),trips:S.trips,wishes:S.wishes,packBase:S.packBase||null};}
+function snapshot(){return{version:DATA_VERSION,savedAt:new Date().toISOString(),trips:S.trips,wishes:S.wishes,packBase:S.packBase||null,packMem:S.packMem||{}};}
 // Kontrollerar formatet och uppgraderar äldre versioner (när det finns några)
 function migrate(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.trips)||!Array.isArray(d.wishes))return null;
@@ -1431,6 +1477,10 @@ function migrate(d){
     });
     d.version=5;
   }
+  if(d.version<6){ // v6: Skidor heter Utförsskidor, sedan Turskidor kom till. Packminnet börjar tomt.
+    d.trips.forEach(t=>t.list?.forEach(x=>{if(x.grp==='Skidor')x.grp='Utförsskidor';}));
+    d.packMem??={};d.version=6;
+  }
   return d;
 }
 function save(){
@@ -1443,7 +1493,7 @@ async function load(){
     const old=raw&&(raw.version||1)<DATA_VERSION;
     if(old)await idbSet('state-v'+(raw.version||1),JSON.parse(JSON.stringify(raw))); // orörd kopia före uppgradering
     const d=migrate(raw)||migrate({version:1,trips:S.trips,wishes:S.wishes}); // första starten: exempeldatan
-    S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;lastSaved=d.savedAt||null;
+    S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};lastSaved=d.savedAt||null;
     if(old||!raw)save();
   }catch(e){console.error('Kunde inte läsa sparad data',e);}
 }
@@ -1484,7 +1534,7 @@ async function importData(input){
       await idbSet(mediaKey(id),{type:m[1],buf:Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)).buffer});
     }
   }catch(e){console.error(e);alert('Bilderna och ljudet fick inte plats. Inget har ersatts.');gcMedia();return;}
-  S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.currentTrip=null;
+  S.trips=d.trips;S.wishes=d.wishes;S.packBase=d.packBase||null;S.packMem=d.packMem||{};S.currentTrip=null;
   save();gcMedia();closeModal('data');showView('home');
 }
 
