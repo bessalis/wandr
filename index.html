@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ferð">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -87,9 +87,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 .ev-connector{width:1px;flex:1;background:var(--border);min-height:10px}
 .ev-card{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;transition:border-color 0.14s}
 .ev-card.is-past{opacity:0.4}.ev-card.is-next{border-color:var(--purple)}.ev-card.is-active{border-color:var(--acid)}
-.ev-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px}
 .ev-name{font-size:13px;font-weight:700;letter-spacing:-0.1px;flex:1}
-.ev-tbadge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:0.4px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
 .t-train{background:#1E1B4B;color:#818CF8}.t-hotel{background:#052E16;color:#4ADE80}
 .t-activity{background:#431407;color:#FB923C}.t-food{background:#451A03;color:#FBBF24}
 .t-flight{background:#0C1A4E;color:#60A5FA}.t-vibes{background:#2D1B4E;color:#C084FC}
@@ -158,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=5">
+<link rel="stylesheet" href="ferd.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -168,6 +166,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <button class="topbar-wordmark" onclick="showView('home')" aria-label="Ferð, till Hem">FERÐ</button>
     <button class="topbar-link" id="home-link" onclick="showView('home')">MINA RESOR</button>
   </div>
+
+  <div class="testbar hidden" id="testbar"></div>
 
   <!-- Main scroll area: en vy per fas -->
   <div class="main" id="main">
@@ -180,24 +180,25 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     <!-- DETAIL -->
     <div id="view-detail" class="hidden">
       <div class="detail-hero">
-        <button class="back-btn" onclick="showView(S.back||'home')"><i class="ti ti-arrow-left"></i> Tillbaka</button>
+        <div class="detail-top"><button class="back-btn" onclick="showView(S.back||'home')"><i class="ti ti-arrow-left"></i> Tillbaka</button>
+        <button class="back-btn" onclick="openTripEdit()"><i class="ti ti-pencil"></i> Ändra</button></div>
         <div class="detail-eyebrow" id="d-eyebrow"></div>
         <div class="detail-bigname" id="d-bigname"></div>
         <div class="detail-submeta" id="d-submeta"></div>
         <p class="detail-why" id="d-why"></p>
-        <div class="phase-move" role="group" aria-label="Fas" id="d-phase"></div>
+        <div id="d-phase"></div>
       </div>
-      <div class="dtabs">
+      <nav class="dtabs" aria-label="Resans delar">
         <button class="dtab active" onclick="showDTab('itinerary',this)">Tidslinje</button>
         <button class="dtab" onclick="showDTab('checklist',this)">Checklista</button>
         <button class="dtab" onclick="showDTab('pins',this)">Fäst</button>
         <button class="dtab" onclick="showDTab('reflect',this)">Reflektera</button>
-      </div>
+      </nav>
       <div class="dbody">
         <div id="tab-itinerary">
           <div class="sec-header">
             <div class="sec-label">Händelser</div>
-            <button class="btn btn-sm" onclick="openModal('event')"><i class="ti ti-plus"></i> Lägg till</button>
+            <button class="btn btn-sm" onclick="openEvent()"><i class="ti ti-plus"></i> Lägg till</button>
           </div>
           <div id="itin-days"></div>
         </div>
@@ -221,6 +222,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
         </div>
         <div id="tab-pins" class="hidden"></div>
         <div id="tab-reflect" class="hidden"><div id="reflect-area"></div></div>
+        <div id="d-phase-back"></div>
       </div>
     </div>
 
@@ -259,6 +261,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
       <label class="form-label">Stämning</label>
       <div class="opt-pills" id="f-mood"></div>
     </div>
+    <button class="btn btn-del" id="trip-del" onclick="deleteTrip()"><i class="ti ti-trash"></i> Ta bort resan</button>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('trip')">Avbryt</button>
       <button class="btn btn-acid" onclick="saveTrip()">Spara</button>
@@ -269,28 +272,49 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <!-- MODAL: Event -->
 <div class="modal-overlay" id="modal-event" onclick="overlayClose(event,'event')">
   <div class="modal-box">
-    <div class="modal-title">Lägg till händelse</div>
+    <div class="modal-title" id="ev-title">Lägg till</div>
     <div class="form-group">
       <label class="form-label">Typ</label>
-      <div class="opt-pills">
-        <button class="opt-pill sel" onclick="setPill(this,'ev-type','train')">🚂 Tåg</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','flight')">✈️ Flyg</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','hotel')">🏨 Boende</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','activity')">🎭 Aktivitet</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','food')">🍽️ Mat</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','shopping')">🛍️ Shopping</button>
-        <button class="opt-pill" onclick="setPill(this,'ev-type','vibes')">✌️ Vibes</button>
+      <div class="opt-pills" id="ev-types">
+        <button class="opt-pill sel" onclick="setPill(this,'ev-type','train')" data-t="train"><i class="ti ti-train" aria-hidden="true"></i> Tåg</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','flight')" data-t="flight"><i class="ti ti-plane" aria-hidden="true"></i> Flyg</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','hotel')" data-t="hotel"><i class="ti ti-bed" aria-hidden="true"></i> Boende</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','activity')" data-t="activity"><i class="ti ti-masks-theater" aria-hidden="true"></i> Aktivitet</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','food')" data-t="food"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> Mat</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','shopping')" data-t="shopping"><i class="ti ti-shopping-bag" aria-hidden="true"></i> Shopping</button>
+        <button class="opt-pill" onclick="setPill(this,'ev-type','vibes')" data-t="vibes"><i class="ti ti-hand-two-fingers" aria-hidden="true"></i> Vibes</button>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">Namn</label><input class="form-input" id="ev-name" placeholder="T.ex. Nattåg Stockholm → Umeå"></div>
+    <div class="form-group"><label class="form-label" for="ev-name">Namn</label><input class="form-input" id="ev-name" placeholder="T.ex. Nattåg Stockholm → Umeå"></div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">Datum</label><input class="form-input" id="ev-date" type="date"></div>
-      <div class="form-group"><label class="form-label">Tid</label><input class="form-input" id="ev-time" type="time"></div>
+      <div class="form-group"><label class="form-label" for="ev-date">Datum</label><input class="form-input" id="ev-date" type="date"></div>
+      <div class="form-group"><label class="form-label" for="ev-time">Tid</label><input class="form-input" id="ev-time" type="time"></div>
     </div>
-    <div class="form-group"><label class="form-label">Anteckning / länk</label><input class="form-input" id="ev-note" placeholder="Bokningsnr, adress, länk..."></div>
+    <p class="data-text">Utan datum sparas det som en idé.</p>
+    <label class="f-todo ev-fixed"><input type="checkbox" id="ev-fixed"><span>Fast: bokat eller bestämt</span></label>
+    <div class="form-group"><label class="form-label" for="ev-link">Länk</label><input class="form-input" id="ev-link" inputmode="url" autocapitalize="off" placeholder="Klistra in en länk"></div>
+    <details class="ev-more" id="ev-more"><summary>Fler uppgifter</summary>
+      <div class="only-travel">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="ev-from">Från</label><input class="form-input" id="ev-from" placeholder="T.ex. Stockholm C"></div>
+          <div class="form-group"><label class="form-label" for="ev-to">Till</label><input class="form-input" id="ev-to" placeholder="T.ex. Umeå C"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="ev-number">Tåg- eller flygnummer</label><input class="form-input" id="ev-number" placeholder="Står på biljetten"></div>
+      </div>
+      <div class="only-place">
+        <div class="form-group"><label class="form-label" for="ev-address">Adress eller plats</label><input class="form-input" id="ev-address" placeholder="Så hittar kartan rätt"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="ev-open">Öppnar</label><input class="form-input" id="ev-open" type="time"></div>
+          <div class="form-group"><label class="form-label" for="ev-close">Stänger</label><input class="form-input" id="ev-close" type="time"></div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label" for="ev-booking">Bokningsnummer</label><input class="form-input" id="ev-booking" autocapitalize="characters"></div>
+    </details>
+    <div class="form-group"><label class="form-label" for="ev-note">Anteckning</label><textarea class="reflect-textarea ev-note-in" id="ev-note" placeholder="Vem tipsade, vad är bra att veta?"></textarea></div>
+    <button class="btn btn-del" id="ev-del" onclick="deleteEvent()"><i class="ti ti-trash"></i> Ta bort</button>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('event')">Avbryt</button>
-      <button class="btn btn-acid" onclick="saveEvent()">Lägg till</button>
+      <button class="btn btn-acid" onclick="saveEvent()">Spara</button>
     </div>
   </div>
 </div>
@@ -311,7 +335,24 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
       <button class="btn btn-acid" onclick="exportData()"><i class="ti ti-download"></i> Exportera backup</button>
       <label class="btn"><i class="ti ti-upload"></i> Importera backup<input type="file" accept="application/json,.json" hidden onchange="importData(this)"></label>
     </div>
+    <div class="data-test"><h3>Testläge</h3><p class="data-text">Provar Nu och Plan på en kopia av Umeåresan, med en klocka du själv ställer. Dina riktiga resor ändras inte.</p><button class="btn" onclick="startTest()"><i class="ti ti-clock"></i> Testa med Umeå</button></div>
     <div class="modal-footer"><button class="btn" onclick="closeModal('data')">Stäng</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Testklockan -->
+<div class="modal-overlay" id="modal-test" onclick="overlayClose(event,'test')">
+  <div class="modal-box">
+    <div class="modal-title">Ställ testklockan</div>
+    <div class="opt-pills" id="test-presets"></div>
+    <div class="form-row" style="margin-top:16px">
+      <div class="form-group"><label class="form-label" for="test-date">Datum</label><input class="form-input" id="test-date" type="date"></div>
+      <div class="form-group"><label class="form-label" for="test-time">Tid</label><input class="form-input" id="test-time" type="time"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('test')">Avbryt</button>
+      <button class="btn btn-acid" onclick="setTestClock(document.getElementById('test-date').value,document.getElementById('test-time').value)">Ställ om</button>
+    </div>
   </div>
 </div>
 
@@ -320,7 +361,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <script>
 const MONTHS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const TYPE_LABEL={train:'Tåg',hotel:'Boende',activity:'Aktivitet',food:'Mat',flight:'Flyg',shopping:'Shopping',vibes:'Vibes'};
-const TYPE_EMOJI={train:'🚂',hotel:'🏨',activity:'🎭',food:'🍽️',flight:'✈️',shopping:'🛍️',vibes:'✌️'};
+const TYPE_ICON={train:'train',hotel:'bed',activity:'masks-theater',food:'tools-kitchen-2',flight:'plane',shopping:'shopping-bag',vibes:'hand-two-fingers'};
+const typeIcon=t=>`<span class="ev-ico t-${t}" role="img" aria-label="${TYPE_LABEL[t]||'Händelse'}"><i class="ti ti-${TYPE_ICON[t]||'point'}"></i></span>`;
 
 let S={
   tripPhase:'dream', tripMood:'', evType:'train', currentTrip:null,
@@ -384,24 +426,27 @@ let S={
      reflection:'Fantastisk stad. Pastéis de nata, kvällar i Alfama och perfekt väder. Vill absolut tillbaka.'},
   ],
   wishes:[
-    {id:1, place:'Tbilisi, Georgien', why:'Vin, arkitektur och fantastisk mat', tags:['kultur','mat','vin'], emoji:'🍷'},
-    {id:2, place:'Oaxaca, Mexiko', why:'Hantverk, mole och mezcal', tags:['mat','hantverk'], emoji:'🌮'},
-    {id:3, place:'Faröarna', why:'Dramatiskt landskap och tystnad', tags:['natur','vandring'], emoji:'🏔️'},
+    {id:1, place:'Tbilisi, Georgien', why:'Vin, arkitektur och fantastisk mat', tags:['kultur','mat','vin']},
+    {id:2, place:'Oaxaca, Mexiko', why:'Hantverk, mole och mezcal', tags:['mat','hantverk']},
+    {id:3, place:'Faröarna', why:'Dramatiskt landskap och tystnad', tags:['natur','vandring']},
   ]
 };
 
+const SEED=JSON.parse(JSON.stringify(S.trips)); // exempelresorna, används av testläget
 function fmtRange(a,b,f){if(!a&&!b)return'Inga datum än';return`${f(a)} – ${f(b)}`}
 function fmt(d){if(!d)return'–';const[,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]}`}
 function fmtFull(d){if(!d)return'–';const[y,m,dd]=d.split('-');return`${parseInt(dd)} ${MONTHS[parseInt(m)-1]} ${y}`}
 
-// Enhetens klocka, som följer med till resmålets tidszon
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Enhetens klocka, som följer med till resmålets tidszon. I testläget är den förskjuten.
 function getLocalNow(){
-  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  const now=new Date(Date.now()+(ls.get('ferd-test')||0)),pad=n=>String(n).padStart(2,'0');
   return {date:`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`, time:`${pad(now.getHours())}:${pad(now.getMinutes())}`};
 }
 const isOver=t=>!!t.to&&t.to<getLocalNow().date;
 // En planerad resa flyttar sig själv till Nu när den börjar (en gång, sen bestämmer man själv)
 function startTrips(){
+  if(ls.get('ferd-test'))return; // testklockan ska inte flytta riktiga resor
   const d=getLocalNow().date,l=S.trips.filter(t=>t.phase==='plan'&&!t.started&&t.from&&t.from<=d&&(t.to||t.from)>=d);
   l.forEach(t=>{t.phase='now';t.started=true;});if(l.length)save();
 }
@@ -409,6 +454,7 @@ function startTrips(){
 // Ferð: vyn glider in från det håll man går (detalj = djupare)
 const PHASES=['dream','plan','now','past'];
 const PHASE_LABEL={dream:'Dröm',plan:'Plan',now:'Nu',past:'Minnen'};
+const PHASE_NEXT={dream:['Börja planera',"setPhase('plan')"],plan:['Starta resan',"setPhase('now')"],now:['Flytta till Minnen','markPast()']};
 let ferdCurrentView='home';
 function ferdAnimateView(v){
   const el=document.getElementById('view-'+v);if(!el||v===ferdCurrentView)return;
@@ -430,7 +476,7 @@ function showView(v){
     b.classList.toggle('active',x===phase);
     if(x===phase)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
-  document.getElementById('home-link').classList.toggle('on',v==='home');
+  document.getElementById('home-link').classList.toggle('on',v==='home');renderTestbar();
   ({home:renderHome,dream:renderDream,plan:renderPlan,now:renderNow,past:renderPast})[v]?.();
 }
 
@@ -490,7 +536,7 @@ const emptyBox=(title,text,btn='')=>`<div class="empty"><h3>${title}</h3><p>${te
 
 // ── Hem: det som är närmast, sedan alla resor per fas ────────────────
 function renderHome(){
-  const today=getLocalNow().date,now=byPhase('now').find(t=>!isOver(t)&&!(t.from>today));
+  const today=getLocalNow().date,live=byPhase('now').filter(t=>!isOver(t)&&!(t.from>today)),now=live.find(t=>t.test)||live[0];
   const next=byPhase('plan').filter(t=>t.from&&t.from>=today).sort((a,b)=>a.from.localeCompare(b.from))[0];
   const hero=now||next||byPhase('plan')[0]||byPhase('dream')[0];
   const d=next?dayDiff(today,next.from):0;
@@ -550,7 +596,7 @@ function togglePlanTodo(id,i){
 
 // ── 03 Nu ────────────────────────────────────────────────────────────
 function renderNow(){
-  const el=document.getElementById('view-now'),list=byPhase('now').sort((a,b)=>isOver(a)-isOver(b)),[t,...rest]=list;
+  const el=document.getElementById('view-now'),list=byPhase('now').sort((a,b)=>!!b.test-!!a.test||isOver(a)-isOver(b)),[t,...rest]=list;
   if(!t){el.innerHTML=head('03 / PÅ RESANDE FOT','Nu','Här bor resan medan den pågår.')+emptyBox('Du är hemma','En planerad resa flyttar hit av sig själv när den börjar.',`<button class="btn" onclick="showView('plan')">Till Plan</button>`)+weatherBox(null);return;}
   const now=getLocalNow(),over=isOver(t),at=e=>e.date+'T'+(e.time||'23:59');
   const [next,later]=t.events.filter(e=>e.date&&!e.done&&at(e)>=now.date+'T'+now.time).sort((a,b)=>at(a).localeCompare(at(b)));
@@ -562,14 +608,42 @@ function renderNow(){
     +card(t,{tag,sub:fmtRange(t.from,t.to,fmt)})
     +(over?`<section class="f-box f-next"><h2>Välkommen hem</h2><p>Flytta resan till Minnen och skriv ner hur det var.</p><div class="f-actions"><button class="btn btn-acid" onclick="finishTrip(${t.id})">Flytta till Minnen</button></div></section>`
       :next?`<section class="f-box f-next"><div class="f-nexttop"><h3>Härnäst</h3><span class="f-time">${when(next)}</span></div>
-      <h2>${esc(next.name)}</h2>${next.note?`<p>${esc(next.note)}</p>`:''}
-      <div class="f-actions"><a class="btn f-dark" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(next.name+', '+place(t))}">Visa vägen</a><button class="btn" onclick="eventDone(${t.id},${next.id})">Klar</button></div></section>`
+      <h2>${esc(next.name)}</h2>${evFacts(next,now)}${next.note?`<p>${esc(next.note)}</p>`:''}
+      <div class="f-actions"><a class="btn f-dark" target="_blank" rel="noopener" href="${mapUrl(next,t)}">Visa vägen</a><button class="btn" onclick="eventDone(${t.id},${next.id})">Klar</button></div></section>`
       :`<section class="f-box f-next"><h2>Inget mer inplanerat</h2><p>Lägg till något, eller låt dagen vara öppen.</p><div class="f-actions"><button class="btn" onclick="openTrip(${t.id})">Öppna resan</button></div></section>`)
     +(later&&!over?`<div class="f-tile"><h3>Sen · ${when(later)}</h3><strong>${esc(later.name)}</strong></div>`:'')
     +weatherBox(over?null:t)
     +secHead(over?'Fäst något från resan':'Fäst något från i dag')+pinButtons(t)+pinGrid(t,over?pins(t):today)
     +(rest.length?secHead('Fler resor')+rest.map(x=>row(x,fmtRange(x.from,x.to,fmt))).join(''):'');
   hydrate(el);
+}
+// Kartan söker på avreseorten för tåg och flyg, annars på adressen
+function mapUrl(e,t){
+  const q=TRAVEL.includes(e.type)&&e.from?e.from:e.address||e.name,c=place(t);
+  return'https://maps.apple.com/?q='+encodeURIComponent(q.includes(c)||TRAVEL.includes(e.type)&&e.from?q:q+', '+c);
+}
+const TRAVEL=['train','flight'];
+// Idé (ingen dag) → Inlagd (har en dag) → Fast (bokad eller bestämd)
+const evState=e=>!e.date?'idea':e.fixed?'fixed':'placed';
+const hm=x=>x.replace(/^0/,'').replace(':','.').replace('.00','');
+function hoursNote(e,now){ // krockar planen med öppettiden?
+  if(!e.open||!e.close)return'';
+  const late=e.close<e.open; // stänger efter midnatt
+  if(now&&e.date===now.date){
+    const isOpen=late?now.time>=e.open||now.time<e.close:now.time>=e.open&&now.time<e.close;
+    if(!isOpen)return now.time<e.open?`Öppnar ${hm(e.open)}`:'Har stängt';
+    const left=(new Date('2000-01-01T'+e.close)-new Date('2000-01-01T'+now.time))/6e4;
+    if(!late&&left<=60)return`Stänger om ${left} min`;
+  }
+  if(e.time&&(late?e.time<e.open&&e.time>=e.close:e.time<e.open||e.time>=e.close))return'Stängt den tiden';
+  return'';
+}
+function evFacts(e,now){
+  const warn=hoursNote(e,now),f=[];
+  if(TRAVEL.includes(e.type)){if(e.from||e.to)f.push(esc([e.from,e.to].filter(Boolean).join(' → ')));if(e.number)f.push(`${e.type==='train'?'Tåg':'Flyg'} ${esc(e.number)}`);}
+  else{if(e.address)f.push(esc(e.address));if(e.open&&e.close)f.push(`Öppet ${hm(e.open)}–${hm(e.close)}${e.checked?`, kollat ${fmt(e.checked)}`:''}`);}
+  if(e.booking)f.push(`Bokning ${esc(e.booking)}`);
+  return(f.length?`<div class="ev-facts">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(warn?`<div class="ev-warn"><i class="ti ti-clock"></i> ${warn}</div>`:'');
 }
 function eventDone(tid,eid){S.trips.find(t=>t.id===tid).events.find(e=>e.id===eid).done=true;save();renderNow();}
 function finishTrip(id){openTrip(id);markPast();}
@@ -589,7 +663,6 @@ function renderPast(){
 // Platsen används först när man själv tryckt på knappen, avrundas till cirka 1 km
 // och sparas inte. Det enda som skickas iväg är ortnamn och koordinater till Open-Meteo.
 const WMO={0:['klart','sun'],1:['mest klart','sun'],2:['halvklart','cloud'],3:['mulet','cloud'],45:['dimma','mist'],48:['dimma','mist'],51:['lätt duggregn','cloud-rain'],53:['duggregn','cloud-rain'],55:['tätt duggregn','cloud-rain'],56:['underkylt duggregn','cloud-rain'],57:['underkylt duggregn','cloud-rain'],61:['lätt regn','cloud-rain'],63:['regn','cloud-rain'],65:['kraftigt regn','cloud-rain'],66:['underkylt regn','cloud-rain'],67:['underkylt regn','cloud-rain'],71:['lätt snöfall','cloud-snow'],73:['snöfall','cloud-snow'],75:['kraftigt snöfall','cloud-snow'],77:['kornsnö','cloud-snow'],80:['lätta regnskurar','cloud-rain'],81:['regnskurar','cloud-rain'],82:['skyfall','cloud-rain'],85:['snöbyar','cloud-snow'],86:['kraftiga snöbyar','cloud-snow'],95:['åska','cloud-storm'],96:['åska och hagel','cloud-storm'],97:['kraftig åska','cloud-storm'],99:['åska och hagel','cloud-storm']};
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 async function getJson(url){const r=await fetch(url,{signal:AbortSignal.timeout?.(10000)});if(!r.ok)throw new Error(r.status);return r.json();}
 
 async function geocode(t){
@@ -759,7 +832,10 @@ function renderDetailHead(){
   document.getElementById('d-bigname').textContent=place(t);
   document.getElementById('d-submeta').innerHTML=`<span><i class="ti ti-calendar"></i> ${fmtRange(t.from,t.to,fmtFull)}</span><span><i class="ti ti-users"></i> ${esc(t.people.join(', '))}</span>`;
   document.getElementById('d-why').textContent=t.why||'';
-  document.getElementById('d-phase').innerHTML=PHASES.map(p=>`<button class="${p===t.phase?'on':''}" aria-pressed="${p===t.phase}" onclick="setPhase('${p}')">${PHASE_LABEL[p]}</button>`).join('');
+  // Fasen är inget menyval: en knapp framåt, och en diskret väg tillbaka längst ner
+  const next=PHASE_NEXT[t.phase],prev=PHASES[PHASES.indexOf(t.phase)-1];
+  document.getElementById('d-phase').innerHTML=next?`<button class="btn phase-next" onclick="${next[1]}">${next[0]} <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`:'';
+  document.getElementById('d-phase-back').innerHTML=prev?`<button class="f-more phase-back" onclick="setPhase('${prev}')">Flytta tillbaka till ${PHASE_LABEL[prev]}</button>`:'';
 }
 function setPhase(p){
   const t=S.currentTrip;if(t.phase===p)return;
@@ -769,10 +845,11 @@ function setPhase(p){
 
 function showDTab(tab,btn){
   ['itinerary','checklist','pins','reflect'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
-  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+  document.querySelectorAll('.dtab').forEach(b=>{b.classList.toggle('active',b===btn);if(b===btn)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  // Fliken sitter fast när man rullar: nytt innehåll börjar uppifrån
+  const m=document.getElementById('main'),top=document.querySelector('.detail-hero').offsetHeight;if(m.scrollTop>top)m.scrollTop=top;
   if(tab==='itinerary')renderItinerary();
-  if(tab==='checklist')renderChecklist();
+  if(tab==='checklist'){clEdit=null;renderChecklist();}
   if(tab==='pins')renderPins();
   if(tab==='reflect')renderReflect();
 }
@@ -791,13 +868,13 @@ function getEventStatus(ev, simNow){
 function renderItinerary(){
   const t=S.currentTrip;
   const el=document.getElementById('itin-days');
-  if(!t.events.length){el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><h3>Inga händelser ännu</h3><p>Lägg till tåg, boende och aktiviteter.</p></div>`;return;}
+  if(!t.events.length){el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><h3>Tomt än så länge</h3><p>Lägg till det du hittar. Bara namnet behövs.</p></div>`;return;}
   const simNow=getLocalNow();
   const byDate={};
   t.events.forEach(e=>{const k=e.date||'';if(!byDate[k])byDate[k]=[];byDate[k].push(e)});
   // find index of next event
   const allSorted=[...t.events].filter(e=>e.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const nextEv=allSorted.find(e=>getEventStatus(e,simNow)==='future');
+  const nextEv=t.phase==='now'&&allSorted.find(e=>getEventStatus(e,simNow)==='future');
 
   el.innerHTML=Object.keys(byDate).sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)).map(date=>{
     const evs=byDate[date].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -806,7 +883,7 @@ function renderItinerary(){
       const isNext=nextEv&&e.id===nextEv.id;
       const cardClass=status==='past'?'is-past':isNext?'is-next':status==='active'?'is-active':'';
       const dotClass=status==='past'?'f':isNext?'next':i===0?'f':'';
-      const linkHtml=e.link?`<a class="link-btn" href="${e.link}" target="_blank"><i class="ti ti-external-link" style="font-size:11px"></i> Öppna hemsida</a>`:'';
+      const linkHtml=/^https?:/i.test(e.link||'')?`<a class="link-btn" href="${esc(e.link)}" target="_blank" rel="noopener"><i class="ti ti-external-link" style="font-size:11px"></i> Öppna hemsida</a>`:'';
       return`<div class="ev-row">
         <div class="ev-time">${e.time||'–'}</div>
         <div class="ev-spine">
@@ -814,34 +891,52 @@ function renderItinerary(){
           ${i<evs.length-1?'<div class="ev-connector"></div>':''}
         </div>
         <div class="ev-card ${cardClass}">
-          <div class="ev-top">
-            <div class="ev-name">${TYPE_EMOJI[e.type]||''} ${e.name}</div>
-            <span class="ev-tbadge t-${e.type}">${TYPE_LABEL[e.type]}</span>
+          ${typeIcon(e.type)}
+          <div class="ev-body">
+            <div class="ev-name">${esc(e.name)}</div>
+            ${evState(e)==='fixed'?'<span class="ev-fast">Fast</span>':''}
+            ${evFacts(e)}
+            ${e.note?`<div class="ev-note">${esc(e.note)}</div>`:''}
+            ${linkHtml}
           </div>
-          ${e.note?`<div class="ev-note">${e.note}</div>`:''}
-          ${linkHtml}
+          <button class="ev-edit" onclick="openEvent(${e.id})" aria-label="Ändra ${esc(e.name)}"><i class="ti ti-pencil"></i></button>
         </div>
       </div>`;
     }).join('');
-    return`<div class="day-label">${date?fmt(date):'Ingen dag än'}</div>${dayRows}`;
+    return`<div class="day-label">${date?fmt(date):'Idéer, utan dag'}</div>${dayRows}`;
   }).join('');
 }
 
+let clEdit=null; // raden som ändras just nu: [lista, nummer]
 function renderChecklist(){
   const t=S.currentTrip;
   ['pack','todo'].forEach(cat=>{
     document.getElementById('cl-'+cat).innerHTML=t.checklist[cat].map((item,i)=>{
+      if(clEdit?.[0]===cat&&clEdit[1]===i)return`<div class="cl-item cl-editing"><input class="add-input" id="cl-in" aria-label="Ändra raden" value="${esc(item)}" onkeydown="if(event.key==='Enter')saveCheck()"><button class="btn btn-sm" onclick="saveCheck()">Spara</button><button class="ev-edit" onclick="removeCheck()" aria-label="Ta bort raden"><i class="ti ti-trash"></i></button></div>`;
       const done=(t[cat+'Done']||[]).includes(item);
       return`<div class="cl-item ${done?'done':''}">
-        <input type="checkbox" id="ci-${cat}-${i}" ${done?'checked':''} onchange="toggleCheck('${cat}','${item}')">
-        <label for="ci-${cat}-${i}">${item}</label>
+        <input type="checkbox" id="ci-${cat}-${i}" ${done?'checked':''} onchange="toggleCheck('${cat}',${i})">
+        <label for="ci-${cat}-${i}">${esc(item)}</label>
+        <button class="ev-edit" onclick="editCheck('${cat}',${i})" aria-label="Ändra ${esc(item)}"><i class="ti ti-pencil"></i></button>
       </div>`;
     }).join('');
   });
 }
+function editCheck(cat,i){clEdit=[cat,i];renderChecklist();document.getElementById('cl-in').focus();}
+function saveCheck(){
+  const t=S.currentTrip,[cat,i]=clEdit,v=document.getElementById('cl-in').value.trim(),old=t.checklist[cat][i],k=cat+'Done';
+  if(!v)return removeCheck();
+  t.checklist[cat][i]=v;t[k]=(t[k]||[]).map(x=>x===old?v:x);
+  clEdit=null;save();renderChecklist();
+}
+function removeCheck(){
+  const t=S.currentTrip,[cat,i]=clEdit,[old]=t.checklist[cat].splice(i,1),k=cat+'Done';
+  if(!t.checklist[cat].includes(old))t[k]=(t[k]||[]).filter(x=>x!==old);
+  clEdit=null;save();renderChecklist();
+}
 
-function toggleCheck(cat,item){
-  const t=S.currentTrip,k=cat+'Done';
+function toggleCheck(cat,i){
+  const t=S.currentTrip,k=cat+'Done',item=t.checklist[cat][i];
   if(!t[k])t[k]=[];
   t[k]=t[k].includes(item)?t[k].filter(x=>x!==item):[...t[k],item];
   save();renderChecklist();
@@ -849,7 +944,7 @@ function toggleCheck(cat,item){
 
 function addCheck(cat){
   const inp=document.getElementById('in-'+cat),v=inp.value.trim();
-  if(!v)return;
+  if(!v||S.currentTrip.checklist[cat].includes(v)){inp.value='';return;}
   S.currentTrip.checklist[cat].push(v);inp.value='';save();renderChecklist();
 }
 
@@ -862,10 +957,10 @@ function renderReflect(){
   }
   const stars=[1,2,3,4,5].map(n=>`<span class="star ${(t.rating||0)>=n?'lit':''}" onclick="setRating(${n})">${(t.rating||0)>=n?'★':'☆'}</span>`).join('');
   el.innerHTML=`<div class="reflect-card">
-    <div class="reflect-dest">${t.dest.toUpperCase()}</div>
+    <div class="reflect-dest">${esc(t.dest.toUpperCase())}</div>
     <div class="reflect-dates">${fmtRange(t.from,t.to,fmtFull)}</div>
     <div class="star-row" id="star-row">${stars}</div>
-    <textarea class="reflect-textarea" placeholder="Hur var resan? Bästa stunden? Vad nästa gång?" onchange="S.currentTrip.reflection=this.value;save()">${t.reflection||''}</textarea>
+    <textarea class="reflect-textarea" placeholder="Hur var resan? Bästa stunden? Vad nästa gång?" onchange="S.currentTrip.reflection=this.value;save()">${esc(t.reflection)}</textarea>
   </div>`;
 }
 
@@ -875,7 +970,6 @@ function markPast(){setPhase('past');showDTab('reflect',document.querySelectorAl
 function openModal(id){
   document.getElementById('modal-'+id).classList.add('open');
   if(id==='data')renderDataStatus();
-  if(id==='event'){S.evType='train';document.querySelectorAll('#modal-event .opt-pill').forEach((b,i)=>b.classList.toggle('sel',i===0));if(S.currentTrip?.from)document.getElementById('ev-date').value=S.currentTrip.from;}
 }
 function closeModal(id){if(id==='pin')dropPin();document.getElementById('modal-'+id).classList.remove('open');}
 function overlayClose(e,id){if(e.target===document.getElementById('modal-'+id))closeModal(id);}
@@ -884,15 +978,19 @@ function setPill(btn,group,val){
   btn.closest('.opt-pills').querySelectorAll('.opt-pill').forEach(b=>b.classList.remove('sel'));
   btn.classList.add('sel');
   if(group==='trip-mood')S.tripMood=val;
-  if(group==='ev-type')S.evType=val;
+  if(group==='ev-type'){S.evType=val;evKind();}
 }
 
-function openTripForm(phase){
-  S.tripPhase=phase;S.tripMood='';
-  document.getElementById('trip-title').textContent=phase==='dream'?'Spara en drömresa':'Planera en resa';
-  document.getElementById('modal-trip').dataset.phase=phase;
+const TRIP_FIELDS=['dest','why','note','from','to','people'];
+function openTripEdit(){openTripForm(S.currentTrip.phase,S.currentTrip);}
+function openTripForm(phase,t=null){
+  S.tripPhase=phase;S.editTrip=t;S.tripMood=t?.mood||'';
+  document.getElementById('trip-title').textContent=t?'Ändra resan':phase==='dream'?'Spara en drömresa':'Planera en resa';
+  document.getElementById('modal-trip').dataset.phase=phase==='dream'?'dream':'plan';
+  document.getElementById('trip-del').classList.toggle('hidden',!t);
+  TRIP_FIELDS.forEach(k=>document.getElementById('f-'+k).value=t?(k==='people'?t.people.join(', '):t[k]||''):'');
   document.getElementById('f-mood').innerHTML=[['','Ferð väljer'],...Object.entries(MOODS).map(([k,m])=>[k,m.label])]
-    .map(([k,l],i)=>`<button class="opt-pill ${i?'':'sel'}" onclick="setPill(this,'trip-mood','${k}')">${l}</button>`).join('');
+    .map(([k,l])=>`<button class="opt-pill ${k===S.tripMood?'sel':''}" onclick="setPill(this,'trip-mood','${k}')">${l}</button>`).join('');
   openModal('trip');
 }
 function saveTrip(){
@@ -900,28 +998,95 @@ function saveTrip(){
   const dest=val('f-dest');
   if(!dest){document.getElementById('f-dest').focus();return;}
   const dream=S.tripPhase==='dream';
+  if(!dream&&val('f-from')&&val('f-to')&&val('f-to')<val('f-from')){alert('Resan slutar innan den börjar. Kolla datumen.');return;}
+  if(S.editTrip){
+    const t=S.editTrip;t.dest=dest;t.mood=S.tripMood;
+    if(dream){t.why=val('f-why');t.note=val('f-note');}
+    else{t.from=val('f-from');t.to=val('f-to');t.people=val('f-people').split(',').map(x=>x.trim()).filter(Boolean);if(!t.people.length)t.people=['Jag'];}
+    save();closeModal('trip');renderDetailHead();return;
+  }
   const people=dream?[]:val('f-people').split(',').map(s=>s.trim()).filter(Boolean);
   S.trips.unshift({id:Date.now(),dest,from:dream?'':val('f-from'),to:dream?'':val('f-to'),people:people.length?people:['Jag'],phase:S.tripPhase,
     why:dream?val('f-why'):'',note:dream?val('f-note'):'',mood:S.tripMood,tags:[],
     progress:0,rating:0,events:[],checklist:{pack:[],todo:[]},packDone:[],todoDone:[],reflection:''});
   save();
   closeModal('trip');
-  ['f-dest','f-why','f-note','f-from','f-to','f-people'].forEach(id=>document.getElementById(id).value='');
   showView(S.tripPhase);
 }
+function deleteTrip(){
+  const t=S.editTrip,n=t.events.length+pins(t).length;
+  if(!confirm(`Ta bort ${place(t)}?${n?` ${n} sparade saker försvinner också.`:''} Det går inte att ångra.`))return;
+  S.trips=S.trips.filter(x=>x!==t);S.currentTrip=null;save();gcMedia();closeModal('trip');showView(S.back&&S.back!=='detail'?S.back:'home');
+}
 
+const EV_FIELDS=['name','date','time','link','from','to','number','address','open','close','booking','note'];
+const evEl=k=>document.getElementById('ev-'+k);
+function evKind(){document.getElementById('modal-event').dataset.kind=TRAVEL.includes(S.evType)?'travel':'place';}
+function openEvent(id){
+  const e=S.editEvent=id?S.currentTrip.events.find(x=>x.id===id):null;
+  S.evType=e?.type||(S.currentTrip.phase==='dream'?'activity':'train');evKind();
+  document.querySelectorAll('#ev-types .opt-pill').forEach(b=>b.classList.toggle('sel',b.dataset.t===S.evType));
+  EV_FIELDS.forEach(k=>evEl(k).value=e?.[k]||'');
+  evEl('fixed').checked=!!e?.fixed;
+  if(!e&&S.currentTrip.phase!=='dream')evEl('date').value=S.currentTrip.from||'';
+  document.getElementById('ev-title').textContent=e?'Ändra':S.currentTrip.phase==='dream'?'Ny idé':'Lägg till';
+  document.getElementById('ev-more').open=!!e&&['from','to','number','address','open','close','booking'].some(k=>e[k]);
+  document.getElementById('ev-del').classList.toggle('hidden',!e);
+  openModal('event');
+}
 function saveEvent(){
-  const name=document.getElementById('ev-name').value.trim();
-  if(!name)return;
-  S.currentTrip.events.push({id:Date.now(),type:S.evType,name,date:document.getElementById('ev-date').value,time:document.getElementById('ev-time').value,note:document.getElementById('ev-note').value.trim()});
-  save();
-  closeModal('event');
-  ['ev-name','ev-date','ev-time','ev-note'].forEach(id=>document.getElementById(id).value='');
-  renderItinerary();
+  const v={type:S.evType,fixed:evEl('fixed').checked};EV_FIELDS.forEach(k=>v[k]=evEl(k).value.trim());
+  if(!v.name){evEl('name').focus();return;}
+  if(v.fixed&&!v.date){alert('Något som är fast behöver ett datum.');evEl('date').focus();return;}
+  if(v.link&&!/^https?:\/\//i.test(v.link))v.link='https://'+v.link;
+  const e=S.editEvent;
+  // Öppettiden är kollad i dag om den är ny eller ändrad
+  if(!v.open||!v.close)v.checked='';
+  else if(!e||e.open!==v.open||e.close!==v.close)v.checked=realToday();
+  if(e)Object.assign(e,v);else S.currentTrip.events.push({id:Date.now(),...v});
+  save();closeModal('event');renderItinerary();
+}
+function deleteEvent(){
+  if(!confirm(`Ta bort ${S.editEvent.name}? Det går inte att ångra.`))return;
+  S.currentTrip.events=S.currentTrip.events.filter(x=>x!==S.editEvent);save();closeModal('event');renderItinerary();
+}
+const realToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+
+// ── Testläge: en kopia av Umeåresan och en förskjuten klocka ─────────
+const TEST_TIMES=[['2026-06-12','21:30','Fredag, före tåget'],['2026-06-13','07:30','Lördag morgon'],['2026-06-13','11:30','Före museet'],['2026-06-13','18:30','Före middagen'],['2026-06-13','21:00','Före nattåget hem']];
+function startTest(){
+  if(!S.trips.some(t=>t.test)){
+    const src=S.trips.find(t=>t.id===10&&/^Umeå/.test(t.dest))||SEED.find(t=>t.id===10);
+    const c=JSON.parse(JSON.stringify(src));
+    c.events.forEach(e=>delete e.done);
+    S.trips.unshift({...c,id:Date.now(),test:true,phase:'now',started:true,note:'bara ett test',pins:[],packDone:[],todoDone:[],reflection:'',rating:0});
+    save();
+  }
+  closeModal('data');setTestClock('2026-06-13','11:30');
+}
+function setTestClock(d,t){
+  if(!d||!t)return;
+  ls.set('ferd-test',new Date(`${d}T${t}`)-Date.now());
+  closeModal('test');showView('now');
+}
+function openTestClock(){
+  const n=getLocalNow();document.getElementById('test-date').value=n.date;document.getElementById('test-time').value=n.time;
+  document.getElementById('test-presets').innerHTML=TEST_TIMES.map(([d,t,l])=>`<button class="opt-pill" onclick="setTestClock('${d}','${t}')">${l}</button>`).join('');
+  openModal('test');
+}
+function stopTest(){
+  ls.del('ferd-test');S.trips=S.trips.filter(t=>!t.test);
+  if(S.currentTrip?.test)S.currentTrip=null;
+  save();gcMedia();showView('home');
+}
+function renderTestbar(){
+  const on=!!ls.get('ferd-test')||S.trips.some(t=>t.test),el=document.getElementById('testbar'),n=getLocalNow();
+  el.classList.toggle('hidden',!on);
+  if(on)el.innerHTML=`<button onclick="openTestClock()"><i class="ti ti-clock"></i> Test: ${fmt(n.date)} ${n.time}</button><button onclick="stopTest()">Avsluta</button>`;
 }
 
 // ── Lagring: allt sparas lokalt i IndexedDB ──────────────────────────
-const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=3;
+const DB_NAME='ferd', DB_STORE='data', DATA_KEY='state', DATA_VERSION=4;
 let _db=null, lastSaved=null, persistState='unknown';
 function idb(){
   if(!_db)_db=new Promise((res,rej)=>{
@@ -959,6 +1124,14 @@ function migrate(d){
     const b=d.trips.find(t=>t.id===1&&t.phase==='plan'&&/^Belfast/.test(t.dest)&&t.from==='2026-08-12');
     if(b){const y=x=>x?x.replace(/^2026/,'2027'):x;b.from=y(b.from);b.to=y(b.to);b.events.forEach(e=>e.date=y(e.date));}
     d.version=3;
+  }
+  if(d.version<4){ // v4: riktiga fält på händelser. Anteckningarna är orörda.
+    const UME={100:{from:'Stockholm C',to:'Umeå C'},102:{address:'Gotthards Krog, Stora Hotellet, Umeå'},1021:{address:'Clarion Hotel, Umeå'},103:{address:'Bildmuseet, Umeå',open:'12:00',close:'17:00'},104:{address:'Kungsgatan, Umeå'},107:{from:'Umeå C',to:'Stockholm C'}};
+    d.trips.forEach(t=>t.events.forEach(e=>{
+      if(e.fixed===undefined)e.fixed=!!e.date&&['train','flight','hotel'].includes(e.type);
+      if(t.id===10&&/^Umeå/.test(t.dest)&&UME[e.id])Object.entries(UME[e.id]).forEach(([k,v])=>e[k]??=v);
+    }));
+    d.version=4;
   }
   return d;
 }
@@ -1018,6 +1191,7 @@ async function importData(input){
 }
 
 (async()=>{
+  migrate({version:3,trips:SEED,wishes:[]});
   await load();
   startTrips();
   showView('home');

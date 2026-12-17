@@ -62,9 +62,10 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .detail-eyebrow{display:inline-block;border:2px solid var(--ferd-ink);padding:3px 10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.02em;color:var(--ferd-ink)!important;margin-bottom:8px}
 .detail-bigname{font-family:var(--font-display);font-weight:900;font-size:58px;letter-spacing:-.02em;line-height:.92;color:var(--ferd-ink)!important}
 .detail-submeta{font-family:var(--font-mono);font-size:12px;color:var(--ink2)}
-.dtabs{border-bottom:3px solid var(--ferd-ink);gap:0;padding:0 20px}
-.dtab{font-family:var(--font-ui);font-weight:700;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-3px}
-.dtab.active{color:var(--ferd-ink);border-bottom-color:var(--ferd-ink);background:var(--ferd-accent)}
+/* Resans delar: pärmflikar som sitter fast överst när man rullar */
+.dtabs{position:sticky;top:0;z-index:5;background:var(--ferd-paper);border-bottom:3px solid var(--ferd-ink);gap:6px;padding:12px 20px 0;align-items:flex-end;overflow:visible}
+.dtab{flex:1 1 auto;min-height:44px;padding:0 4px;border:3px solid var(--ferd-ink);border-bottom:0;margin:0;background:var(--ferd-surface);color:var(--ferd-ink);font-family:var(--font-ui);font-weight:700;font-size:clamp(12px,3.7vw,15px);letter-spacing:-.01em}
+.dtab.active{min-height:52px;color:var(--ferd-ink);border-bottom:0;background:var(--ferd-accent)}
 
 /* ---------- Tidslinje ---------- */
 .day-label{font-family:var(--font-mono);color:var(--ferd-ink);letter-spacing:.04em}
@@ -78,7 +79,10 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .ev-card.is-active{border-width:3px;border-color:var(--ferd-ink);background:var(--ferd-accent)}
 .ev-name{font-family:var(--font-ui);font-size:14px}
 .ev-note{color:var(--ink2)}
-.ev-tbadge{border:2px solid var(--ferd-ink);border-radius:0;font-family:var(--font-mono);color:var(--ferd-ink)!important;letter-spacing:.02em}
+.ev-card{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.ev-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.ev-ico{flex:none;width:36px;height:36px;border:2px solid var(--ferd-ink);color:var(--ferd-ink);display:grid;place-items:center;font-size:21px}
+.opt-pill i{font-size:17px;vertical-align:-3px;margin-right:3px}
 .t-train{background:#D9D2F7}.t-hotel{background:#CDEBD3}.t-activity{background:#FAD4B8}
 .t-food{background:var(--ferd-note)}.t-flight{background:#CFE3F5}.t-vibes{background:#E9D6F5}.t-shopping{background:#F7D0E2}
 .link-btn{color:var(--ferd-ink);text-decoration:underline;text-decoration-color:var(--ferd-accent);text-decoration-thickness:3px}
@@ -92,6 +96,8 @@ html,body{font-family:'Inter',system-ui,sans-serif;background:var(--ferd-paper);
 .cl-item input[type=checkbox]:checked::after{content:'✓';font-weight:900;font-size:13px;line-height:1}
 .cl-item.done label{color:var(--ink2)}
 .add-input,.form-input,.reflect-textarea{border:2px solid var(--ferd-ink);border-radius:0;background:var(--ferd-surface);color:var(--ferd-ink)}
+.add-input,.form-row .form-group{min-width:0}
+.add-row .btn{white-space:nowrap;flex:none}
 .add-input:focus,.form-input:focus,.reflect-textarea:focus{border-color:var(--ferd-ink);outline:3px solid var(--ferd-accent);outline-offset:0}
 
 
@@ -227,15 +233,39 @@ img.scene{object-fit:cover}
 .f-rec.btn{width:100%;min-height:56px;justify-content:center;font-size:17px;margin-bottom:10px}
 .f-rec.on{background:var(--ferd-ink);color:var(--ferd-accent)}
 
-/* Detalj: flytta resan mellan faserna */
+/* Detalj: en knapp till nästa fas, en länk tillbaka */
 .detail-hero .back-btn{display:flex;width:max-content;min-height:40px}
 .detail-bigname{text-transform:uppercase;overflow-wrap:anywhere;font-size:clamp(38px,14vw,58px)}
 .detail-why{font-size:15px;line-height:1.4;margin-bottom:14px}
 .detail-why:empty{display:none}
-.phase-move{display:flex;border:2px solid var(--ferd-ink);margin-bottom:16px;background:var(--ferd-surface)}
-.phase-move button{flex:1;min-height:44px;border:0;background:none;color:var(--ferd-ink);font-family:var(--font-mono);font-weight:700;font-size:12px;cursor:pointer}
-.phase-move button+button{border-left:2px solid var(--ferd-ink)}
-.phase-move .on{background:var(--ferd-accent)}
+.phase-next.btn{min-height:44px;margin-bottom:14px}
+.f-more.phase-back{display:block;margin:24px 0 0}
+
+/* Ändra, fält och testläge */
+.detail-top{display:flex;justify-content:space-between;gap:12px}
+.ev-edit{flex:none;width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--ferd-ink);display:grid;place-items:center;font-size:18px;cursor:pointer}
+.cl-item .ev-edit{margin:-9px -8px -9px 0}
+.cl-editing{gap:8px}
+.ev-facts{display:flex;flex-direction:column;gap:1px;margin-top:4px;font-size:13px;line-height:1.4}
+.ev-fast{display:inline-block;background:var(--ferd-accent);border:2px solid var(--ferd-ink);padding:0 7px;margin-top:4px;font-family:var(--font-mono);font-weight:700;font-size:11px;line-height:1.5}
+.ev-card.is-next .ev-fast,.ev-card.is-active .ev-fast{background:var(--ferd-surface)}
+.ev-warn{display:inline-flex;align-items:center;gap:5px;background:var(--ferd-note);border:2px solid var(--ferd-ink);padding:1px 8px;margin:6px 0 2px;font-size:13px;font-weight:700}
+.ev-fixed{margin:-4px 0 12px}
+.ev-fixed input:checked+span{text-decoration:none;color:inherit}
+.ev-card.is-past{opacity:.7}
+.ev-more{border:2px solid var(--ferd-ink);margin-bottom:13px;padding:0 12px}
+.ev-more summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-ui);font-weight:700;cursor:pointer;list-style:none}
+.ev-more summary::-webkit-details-marker{display:none}
+.ev-more summary::after{content:'+';font-size:22px}
+.ev-more[open] summary::after{content:'–'}
+.ev-note-in{min-height:76px}
+#modal-event[data-kind=travel] .only-place,#modal-event[data-kind=place] .only-travel{display:none}
+.btn-del{box-shadow:none;border-width:2px}
+.data-test{border-top:2px solid var(--ferd-ink);margin-top:18px;padding-top:14px}
+.data-test h3{font-family:var(--font-ui);font-size:17px;margin-bottom:4px}
+.testbar{display:flex;justify-content:space-between;background:var(--ferd-ink);margin-top:3px}
+.testbar button{min-height:44px;padding:0 20px;border:0;background:none;color:var(--ferd-accent);font-family:var(--font-mono);font-weight:700;font-size:13px;cursor:pointer}
+@media (pointer:coarse){.form-input,.add-input,.reflect-textarea{font-size:16px}}
 
 /* Hem */
 button.topbar-wordmark{border:0;cursor:pointer}

@@ -1,9 +1,10 @@
-const CACHE = 'ferd-v5';
+const CACHE = 'ferd-v7';
 const ASSETS = [
   '/wandr/',
   '/wandr/index.html',
-  '/wandr/ferd.css?v=5',
+  '/wandr/ferd.css?v=7',
   '/wandr/manifest.json',
+  '/wandr/icons/apple-touch-icon.png',
   '/wandr/icons/icon-192.png',
   '/wandr/icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css',

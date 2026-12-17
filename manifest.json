@@ -5,8 +5,8 @@
   "start_url": "/wandr/",
   "scope": "/wandr/",
   "display": "standalone",
-  "background_color": "#0E0E0E",
-  "theme_color": "#0E0E0E",
+  "background_color": "#F3EFE4",
+  "theme_color": "#F3EFE4",
   "orientation": "portrait",
   "icons": [
     {
