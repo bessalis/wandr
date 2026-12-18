@@ -156,7 +156,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Jura:wght@300;400&display=swap">
-<link rel="stylesheet" href="ferd.css?v=13">
+<link rel="stylesheet" href="ferd.css?v=14">
 </head>
 <body>
 <div class="app">
@@ -216,6 +216,8 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     </div>
 
   </div>
+
+  <button class="fb-fab hidden" id="fb-fab" onclick="openFeedback()"><i class="ti ti-message-2" aria-hidden="true"></i> Tyck till</button>
 
   <!-- Bottom nav: hem + faserna -->
   <nav class="bottom-nav" aria-label="Huvudmeny">
@@ -344,6 +346,14 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sy
     </div>
     <div class="data-test"><h3>Testläge</h3><p class="data-text">Provar Nu och Plan på en kopia av Umeåresan, med en klocka du själv ställer. Dina riktiga resor ändras inte.</p><button class="btn" onclick="startTest()"><i class="ti ti-clock"></i> Testa med Umeå</button></div>
     <div class="modal-footer"><button class="btn" onclick="closeModal('data')">Stäng</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Tyck till -->
+<div class="modal-overlay" id="modal-feedback" onclick="overlayClose(event,'feedback')">
+  <div class="modal-box">
+    <div class="modal-title">Tyck till</div>
+    <div id="fb-box"></div>
   </div>
 </div>
 
@@ -1917,6 +1927,94 @@ function whoPicker(t,x){
 }
 function setWho(id,ev,uid){const t=S.currentTrip,x=(ev?t.events:t.list).find(x=>x.id===id);if(!x)return;x.who=uid;save();renderChecklist();}
 
+// ── Tyck till: bara på testadressen ──────────────────────────────────
+const TESTSITE=/(^|\.)netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),APP_V='ferd-v17';
+const FB_KINDS=[['fel','Något gick fel'],['krangligt','Det var krångligt'],['ide','En idé'],['gillar','Det här gillar jag']];
+let fb={kind:'',text:'',ctx:true,img:null,where:null,msg:'',busy:false};
+const fbQueue=()=>ls.get('ferd-fb')||[];
+function whereAmI(){
+  const t=ferdCurrentView==='detail'?S.currentTrip:null,tab=document.querySelector('.dtab.active')?.textContent.trim(),open=[...document.querySelectorAll('.modal-overlay.open')].map(m=>m.id.replace('modal-','')).filter(m=>m!=='feedback');
+  const dev=/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android':/Mac/.test(navigator.userAgent)?'Mac':'annan';
+  return tidy({vy:ferdCurrentView,resa:t?place(t):'',fas:t?.phase||'',flik:t?tab:'',delad:t?.shared?'ja':'',ruta:open.join(','),enhet:dev,bredd:String(innerWidth),app:APP_V,installerad:matchMedia('(display-mode: standalone)').matches?'ja':''});
+}
+const whereText=w=>[{home:'Hem',dream:'Dröm',plan:'Plan',now:'Nu',past:'Minnen',detail:'Resa'}[w.vy]||w.vy,w.resa,w.flik,w.enhet].filter(Boolean).join(' · ');
+function openFeedback(){
+  if(!fb.busy&&!fb.text&&!fb.img)fb={...fb,kind:'',msg:'',where:whereAmI()};else fb.where=whereAmI();
+  openModal('feedback');renderFeedback();
+}
+function renderFeedback(){
+  const el=document.getElementById('fb-box'),dis=fb.busy?'disabled':'';
+  el.innerHTML=`<p class="data-text">Allt hjälper, även det lilla. Bara Linnéa läser det.</p>
+    <div class="form-label" id="fb-kind-l">Vad gäller det?</div>
+    <div class="opt-pills" role="group" aria-labelledby="fb-kind-l">${FB_KINDS.map(([k,l])=>`<button type="button" class="opt-pill ${fb.kind===k?'sel':''}" aria-pressed="${fb.kind===k}" onclick="fb.kind=fb.kind==='${k}'?'':'${k}';renderFeedback()">${l}</button>`).join('')}</div>
+    <label class="form-label" for="fb-text">Berätta</label>
+    <textarea class="form-input fb-text" id="fb-text" maxlength="4000" oninput="fb.text=this.value">${esc(fb.text)}</textarea>
+    ${fb.img?`<div class="fb-img"><img src="${fb.img}" alt="Bifogad skärmbild"><button type="button" class="btn btn-sm" onclick="fb.img=null;renderFeedback()">Ta bort bilden</button></div>`
+      :session()?`<label class="btn btn-sm fb-pick"><i class="ti ti-photo" aria-hidden="true"></i> Bifoga en skärmbild<input type="file" accept="image/*" onchange="pickShot(this)" class="sr-only"></label><p class="data-text p-note">Ta skärmbilden först, och välj den sedan här.</p>`
+      :'<p class="data-text p-note">Logga in under Konto, data och backup om du vill bifoga en skärmbild.</p>'}
+    <label class="fb-ctx"><input type="checkbox" ${fb.ctx?'checked':''} onchange="fb.ctx=this.checked"><span>Skicka med var jag är i appen<small>${esc(whereText(fb.where||whereAmI()))}</small></span></label>
+    <p class="acc-msg" role="status">${esc(fb.msg)}</p>
+    <div class="modal-footer"><button class="btn btn-acid" onclick="sendFeedback()" ${dis}>Skicka</button><button class="btn" onclick="closeModal('feedback')">Avbryt</button></div>`;
+}
+// Krymper bilden innan den sparas, så att den går att skicka och köa
+async function pickShot(inp){
+  const f=inp.files?.[0];if(!f)return;
+  fb.text=document.getElementById('fb-text').value;fb.msg='';
+  try{
+    const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>9e5&&q>.35){q-=.15;d=c.toDataURL('image/jpeg',q);}
+    fb.img=d;
+  }catch(e){fb.msg='Bilden gick inte att läsa. Prova en annan.';}
+  renderFeedback();
+}
+function sendFeedback(){
+  fb.text=document.getElementById('fb-text').value.trim();
+  if(!fb.text&&!fb.kind&&!fb.img){fb.msg='Skriv något eller välj vad det gäller.';renderFeedback();document.getElementById('fb-text').focus();return;}
+  const item={id:crypto.randomUUID(),kind:fb.kind,text:fb.text.slice(0,4000),context:fb.ctx?{...(fb.where||whereAmI()),tid:new Date().toISOString()}:{},img:fb.img,uid:fb.img?session()?.id:null};
+  try{ls.set('ferd-fb',[...fbQueue(),item]);}
+  catch(e){fb.msg='Telefonen har inte plats för bilden just nu. Ta bort den och skicka igen.';renderFeedback();return;}
+  fb={kind:'',text:'',ctx:fb.ctx,img:null,where:null,msg:'',busy:false};closeModal('feedback');
+  flushFeedback().then(n=>fbToast(n?'<b>Tack!</b> Det har kommit fram.':'<b>Tack!</b> Inget nät just nu, så det skickas när du är uppkopplad igen.'));
+}
+let fbFlushing=false;
+async function flushFeedback(){ // ger true om kön är tom efteråt
+  if(fbFlushing||!fbQueue().length)return!fbQueue().length;
+  fbFlushing=true;
+  try{
+    for(const it of fbQueue()){
+      const a=session(),token=it.img?await accessToken():null;
+      let image=null;
+      if(it.img&&token&&a?.id===it.uid){
+        image=`${it.uid}/${it.id}.jpg`;
+        const blob=await (await fetch(it.img)).blob();
+        let res;try{res=await fetch(`${SB_URL}/storage/v1/object/feedback/${image}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':'image/jpeg'},body:blob});}catch(e){throw Object.assign(e,{offline:true});}
+        if(!res.ok&&res.status!==409&&!(await res.text()).includes('Duplicate'))throw new Error('bilden '+res.status);
+      }else if(it.img&&!token&&a)throw Object.assign(new Error('offline'),{offline:true});
+      try{await sb('/rest/v1/feedback',{token:image?token:await accessToken().catch(()=>null),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:{id:it.id,kind:it.kind,text:it.text,context:it.context,image}});}
+      catch(e){if(e.status!==409)throw e;}
+      ls.set('ferd-fb',fbQueue().filter(x=>x.id!==it.id));
+    }
+  }catch(e){if(!e.offline)console.error('Tyck till skickades inte',e);}
+  fbFlushing=false;return!fbQueue().length;
+}
+function fbToast(html){
+  const el=document.getElementById('fb-toast')||Object.assign(document.createElement('div'),{id:'fb-toast',className:'fb-toast'});
+  el.setAttribute('role','status');el.innerHTML=html;document.querySelector('.app').appendChild(el);
+  clearTimeout(fbToast.t);fbToast.t=setTimeout(()=>el.remove(),5000);
+}
+// Knappen glider undan när man rullar nedåt och kommer tillbaka när man stannar
+function setupFeedback(){
+  if(!TESTSITE)return;
+  const fab=document.getElementById('fb-fab'),main=document.getElementById('main'),nav=document.querySelector('.bottom-nav');
+  document.body.classList.add('testsite');fab.classList.remove('hidden');
+  const place=()=>document.querySelector('.app').style.setProperty('--fb-bottom',nav.offsetHeight+12+'px');place();addEventListener('resize',place);
+  let last=0,t=0;
+  main.addEventListener('scroll',()=>{const y=main.scrollTop;if(y>last+6)fab.classList.add('away');else if(y<last-6)fab.classList.remove('away');last=y;clearTimeout(t);t=setTimeout(()=>fab.classList.remove('away'),700);},{passive:true});
+  flushFeedback();addEventListener('online',()=>flushFeedback());
+}
+
 function renderDataStatus(){
   const p={yes:'Skyddad – webbläsaren rensar inte datan automatiskt.',no:'Inte skyddad – lägg Ferð på hemskärmen och exportera backup ibland.',unsupported:'Webbläsaren kan inte skydda datan – exportera backup ibland.',unknown:'Kollar skydd…'}[persistState];
   const when=lastSaved?new Date(lastSaved).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'–';
@@ -1956,7 +2054,7 @@ async function importData(input){
   await load();
   startTrips();
   showView('home');
-  readInvite();syncNow();
+  readInvite();syncNow();setupFeedback();
   persistState=await askPersist();
 })();
 window.addEventListener('hashchange',readInvite);
@@ -1970,7 +2068,7 @@ setInterval(()=>{
 
 // Tillbaka i appen: ny tid, nytt väder
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)syncNow();
+  if(!document.hidden){syncNow();if(TESTSITE)flushFeedback();}
   if(document.hidden||document.querySelector('.modal-overlay.open'))return;
   startTrips();if(['home','now'].includes(ferdCurrentView))showView(ferdCurrentView);
 });
